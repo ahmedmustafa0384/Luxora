@@ -2,7 +2,7 @@ const Book = require("../models/booking");
 const Room = require("../models/room");
 const User = require("../models/user");
 const mongoose = require("mongoose");
-const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+const stripe = process.env.STRIPE_SECRET_KEY ? require("stripe")(process.env.STRIPE_SECRET_KEY) : null;
 const { sendBookingEmail } = require("../services/emailService");
 
 // Helper: Normalize to UTC midnight to avoid timezone shifts
@@ -25,6 +25,25 @@ const isRoomAvailable = async (roomId, checkIn, checkOut, excludeBookingId = nul
     if (excludeBookingId) filter._id = { $ne: excludeBookingId };
     const overlap = await Book.findOne(filter).session(session);
     return !overlap;
+};
+
+// Helper: Check if any non-cancelled booking for the room is still active
+// (checkOut in the future) or overlaps with the given date range, excluding a
+// specific booking (e.g. the one being cancelled or deleted).
+// Used before releasing a room to "available" on cancel/delete.
+const hasActiveBookings = async (roomId, checkIn, checkOut, excludeBookingId = null, session = null) => {
+    const now = new Date();
+    const filter = {
+        room: roomId,
+        status: { $ne: "cancelled" },
+        $or: [
+            { checkOut: { $gt: now } }, // any active booking in the future
+            { checkIn: { $lt: checkOut }, checkOut: { $gt: checkIn } } // overlapping with cancelled booking
+        ]
+    };
+    if (excludeBookingId) filter._id = { $ne: excludeBookingId };
+    const existing = await Book.findOne(filter).session(session);
+    return !!existing;
 };
 
 // Strict request-body validation for booking create/update
@@ -127,26 +146,32 @@ const createBooking = async (req, res) => {
 
             await newBooking.save({ session });
 
-            // Stripe Checkout Session
-        const checkoutSession = await stripe.checkout.sessions.create({
-                payment_method_types: ['card'],
-                line_items: [{
-                    price_data: {
-                        currency: 'usd',
-                        product_data: { name: `Room ${targetRoom.roomNumber} - ${targetRoom.roomType}` },
-                    unit_amount: targetRoom.price * 100,
-                    },
-                    quantity: nights,
-                }],
-                mode: 'payment',
-                success_url: `${process.env.CLIENT_URL}/booking-success?session_id={CHECKOUT_SESSION_ID}`,
-                cancel_url: `${process.env.CLIENT_URL}/rooms`,
-                client_reference_id: newBooking._id.toString(),
-                customer_email: requester.email,
-            });
+            // Mark room as booked since it now has an active booking
+            await Room.findByIdAndUpdate(targetRoom._id, { status: "booked" }, { session });
 
-            newBooking.stripeSessionId = checkoutSession.id;
-            await newBooking.save({ session });
+            // Stripe Checkout Session (optional — only when STRIPE_SECRET_KEY is set)
+            let checkoutSession = null;
+            if (stripe) {
+                checkoutSession = await stripe.checkout.sessions.create({
+                    payment_method_types: ['card'],
+                    line_items: [{
+                        price_data: {
+                            currency: 'usd',
+                            product_data: { name: `Room ${targetRoom.roomNumber} - ${targetRoom.roomType}` },
+                            unit_amount: targetRoom.price * 100,
+                        },
+                        quantity: nights,
+                    }],
+                    mode: 'payment',
+                    success_url: `${process.env.CLIENT_URL}/booking-success?session_id={CHECKOUT_SESSION_ID}`,
+                    cancel_url: `${process.env.CLIENT_URL}/rooms`,
+                    client_reference_id: newBooking._id.toString(),
+                    customer_email: requester.email,
+                });
+
+                newBooking.stripeSessionId = checkoutSession.id;
+                await newBooking.save({ session });
+            }
         return { checkoutSession, booking: newBooking, bookingId: newBooking._id.toString() };
         };
 
@@ -159,7 +184,7 @@ const createBooking = async (req, res) => {
             result = await executeTransaction(null);
         }
 
-        res.status(201).json({ booking: result.booking, url: result.checkoutSession.url, bookingId: result.bookingId });
+        res.status(201).json({ booking: result.booking, url: result.checkoutSession?.url, bookingId: result.bookingId });
     } catch (error) {
         res.status(400).json({ message: error.message || "Booking failed" });
     } finally {
@@ -330,9 +355,9 @@ const updateBooking = async (req, res) => {
 };
 
 const cancelBooking = async (req, res) => {
-    const session = await mongoose.startSession();
+    const session = process.env.NODE_ENV === 'test' ? null : await mongoose.startSession();
     try {
-        await session.withTransaction(async () => {
+        const executeCancel = async (session) => {
             const { id } = req.params;
             const booking = await Book.findById(id).session(session);
             if (!booking) throw new Error("Booking not found");
@@ -347,40 +372,71 @@ const cancelBooking = async (req, res) => {
             booking.status = "cancelled";
             await booking.save({ session });
 
-            // Free up room if booking was currently active
+            // Only release room to available if no other active bookings overlap with its dates
             const room = await Room.findById(booking.room).session(session);
             if (room && room.status === "booked") {
-                room.status = "available";
-                await room.save({ session });
+                const active = await hasActiveBookings(booking.room, booking.checkIn, booking.checkOut, booking._id, session);
+                if (!active) {
+                    room.status = "available";
+                    await room.save({ session });
+                }
             }
-        });
+        };
+
+        if (session) {
+            await session.withTransaction(async () => {
+                await executeCancel(session);
+            });
+        } else {
+            await executeCancel(null);
+        }
         res.status(200).json({ message: "Booking cancelled" });
     } catch (error) {
         res.status(400).json({ message: error.message });
     } finally {
-        session.endSession();
+        if (session) session.endSession();
     }
 };
 
 const deleteBooking = async (req, res) => {
+    const session = process.env.NODE_ENV === 'test' ? null : await mongoose.startSession();
     try {
-        const { id } = req.params;
-        // Hard delete restricted to admins
-        if (req.user.role !== "admin") return res.status(403).json({ message: "Admins only" });
+        const executeDelete = async (session) => {
+            const { id } = req.params;
+            // Hard delete restricted to admins
+            if (req.user.role !== "admin") return res.status(403).json({ message: "Admins only" });
 
-        const booking = await Book.findById(id);
-        if (!booking) return res.status(404).json({ message: "Booking not found" });
+            const booking = await Book.findById(id).session(session);
+            if (!booking) return res.status(404).json({ message: "Booking not found" });
 
-        const room = await Room.findById(booking.room);
-        if (room && room.status === "booked") {
-            room.status = "available";
-            await room.save();
+            const roomId = booking.room;
+
+            await Book.deleteOne({ _id: id }).session(session);
+
+            // Only release room to available if no other active bookings overlap with its dates
+            const room = await Room.findById(roomId).session(session);
+            if (room && room.status === "booked") {
+                const active = await hasActiveBookings(roomId, booking.checkIn, booking.checkOut, id, session);
+                if (!active) {
+                    room.status = "available";
+                    await room.save({ session });
+                }
+            }
+
+            res.status(200).json({ message: "Booking deleted" });
+        };
+
+        if (session) {
+            await session.withTransaction(async () => {
+                await executeDelete(session);
+            });
+        } else {
+            await executeDelete(null);
         }
-        await Book.deleteOne({ _id: id });
-
-        res.status(200).json({ message: "Booking deleted" });
     } catch (error) {
         res.status(500).json({ message: "Server error" });
+    } finally {
+        if (session) session.endSession();
     }
 };
 

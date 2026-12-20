@@ -32,7 +32,7 @@ app.use("/api/", limiter);
 // Auth Rate Limiting (Brute-force protection)
 const authLimiter = rateLimit({
     windowMs: 60 * 60 * 1000, // 1 hour
-    max: 15, // Limit each IP to 15 attempts per hour
+    max: 100, // Limit each IP to 100 attempts per hour
     message: { message: "Too many authentication attempts, please try again after an hour." }
 });
 

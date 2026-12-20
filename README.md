@@ -148,9 +148,31 @@ npm test
 ```
 
 Tests cover:
-- User registration, login, and bearer token verification.
+- User registration, login, and bearer token verification (missing/malformed/invalid tokens rejected).
 - Role-based access control (RBAC): blocking regular users (403) on admin routes and allowing admins.
 - Booking creation, server-side `totalPrice` / `nights` computation, IDOR ownership checks on `GET /api/book/:id`, and date-overlap validation (400 rejection).
+- `GET /api/book/my` (user's own bookings), `POST /api/book/admin` (admin creates booking for another user), `PUT /api/book/:id/cancel` (cancel booking), room status not released to `available` while another active booking exists, and overlap rejection after cancellation.
+
+## Continuous Integration
+
+GitHub Actions runs on every push and pull request to `main`:
+
+- **Luxora-server**: `npm ci` then `npm test`
+- **Luxora**: `npm ci` then `npm run build`
+
+See `.github/workflows/ci.yml`.
+
+## Known limitations
+
+- Stripe integration is optional; booking creation falls back to
+  `pending_payment` status if Stripe keys are not configured.
+- The frontend uses `js-cookie` for token storage (not `httpOnly`), which is
+  acceptable for a portfolio project but should be revisited for production.
+- Room availability is validated server-side on create/update, but there is no
+  temporary hold/reservation of a room while a user completes checkout.
+- Password reset / email verification flows are not implemented.
+- The contact form on the frontend is not connected to a backend endpoint; it
+  currently shows a frontend-only placeholder message.
 
 ## License
 

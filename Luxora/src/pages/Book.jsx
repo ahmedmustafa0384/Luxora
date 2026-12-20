@@ -227,7 +227,7 @@ export default function Book() {
                   View booking
                 </Link>
                 <Link
-                  to="/user"
+                  to="/user/me"
                   className="px-3 py-2 bg-coffee text-white rounded text-sm"
                 >
                   My account

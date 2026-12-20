@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const roomSchema = new mongoose.Schema(
   {
     roomNumber: {
-      type: Number,
+      type: String,
       required: true,
       trim: true,
       unique: true,

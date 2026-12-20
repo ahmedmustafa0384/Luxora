@@ -32,9 +32,8 @@ export default function UsersAdminPage() {
       const params = { page, limit };
       if ((q ?? search).trim()) params.q = q ?? search;
       const res = await api.get("/user", { params });
-      console.log(res)
       // adapt to server response shape
-      const data = res?.data.users;
+      const data = res?.data?.users ?? res?.data ?? {};
       const list = data?.data ?? (Array.isArray(data) ? data : []);
       setUsers(list);
       setTotal(data?.totalUsers ?? data?.total ?? list.length);

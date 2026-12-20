@@ -66,12 +66,7 @@ export default function UserDetails() {
   async function cancelBooking(b) {
     if (!confirm("Cancel this booking?")) return;
     try {
-      if (bookApi && typeof bookApi.cancelBooking === "function") {
-        await bookApi.cancelBooking(b._id || b.id);
-      } else {
-        // try mark cancelled
-        await api.put(`/booking/${b._id || b.id}`, { status: "cancelled" });
-      }
+      await bookApi.cancelBooking(b._id || b.id);
       await load();
     } catch (e) {
       console.error(e);
@@ -176,7 +171,7 @@ export default function UserDetails() {
                           ? new Date(b.endDate).toLocaleString()
                           : "—"}
                       </td>
-                      <td className="p-2">${b.room.price || "—"}</td>
+                      <td className="p-2">${b.room?.price ?? "—"}</td>
                       <td className="p-2">{b.status || "—"}</td>
                       <td className="p-2 text-right">
                         <div className="inline-flex gap-2">

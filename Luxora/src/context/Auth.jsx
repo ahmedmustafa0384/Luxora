@@ -38,8 +38,15 @@ export function AuthProvider({ children }) {
     const res = await authApi.login({ email, password });
     const t = res?.token;
     setToken(t || null);
-    setUser(res?.user || null);
     setIsLogin(Boolean(t));
+    if (t) {
+      try {
+        const meRes = await authApi.get("/user/me");
+        setUser(meRes?.data?.data || null);
+      } catch (err) {
+        setUser(null);
+      }
+    }
     return res;
   }
 
@@ -47,8 +54,22 @@ export function AuthProvider({ children }) {
     const res = await authApi.register(payload);
     const t = res?.token;
     setToken(t || null);
-    setUser(res?.user || null);
     setIsLogin(Boolean(t));
+    if (t) {
+      try {
+        const meRes = await authApi.get("/user/me");
+        setUser(meRes?.data?.data || null);
+      } catch (err) {
+        setUser(null);
+      }
+    }
+    return res;
+  }
+
+  async function updateUser(payload) {
+    const res = await authApi.put("/user/me", payload);
+    const updated = res?.data?.user ?? res?.data ?? null;
+    if (updated) setUser(updated);
     return res;
   }
 
@@ -61,7 +82,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, loading, isLogin, login, register, logout }}
+      value={{ user, token, loading, isLogin, login, register, logout, updateUser }}
     >
       {children}
     </AuthContext.Provider>

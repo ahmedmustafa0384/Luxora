@@ -52,6 +52,9 @@ const createRoom = async (req, res) => {
     await newRoom.save();
     return res.status(201).json({ message: "Room created successfully", room: newRoom });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: "Room number already exists" });
+    }
     return res.status(500).json({ message: "Error creating room", error: error.message });
   }
 };

@@ -120,13 +120,13 @@ POST `/api/room/:id/restore`
 
 ### **Create Booking (Self)**
 
-POST `/api/book/book`
+POST `/api/book`
 
 - Requires `isAuth`.
 - Request body: `{ "checkIn", "checkOut", "guests", "roomId" }`
 - Validates date overlap against non-cancelled bookings.
 - Computes `nights` and `totalAmount` from `Room.price`.
-- Creates a Stripe checkout session.
+- Creates a Stripe checkout session (optional; requires `STRIPE_SECRET_KEY`).
 
 ### **Create Booking for Another User (Admin)**
 

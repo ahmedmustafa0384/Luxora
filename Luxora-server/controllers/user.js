@@ -30,7 +30,17 @@ const register = async (req, res) => {
       password: hashedPassword,
     });
     await newUser.save();
-    res.status(201).json({ message: "User registered successfully" });
+    // Generate token consistent with login response shape
+    const token = jwt.sign(
+      { id: newUser._id, email: newUser.email, role: newUser.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "10d" }
+    );
+    res.status(201).json({
+      message: "User registered successfully",
+      token,
+      user: { name: newUser.name, email: newUser.email, role: newUser.role },
+    });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Server error" });
@@ -131,9 +141,11 @@ const updateCorrentUser = async (req, res) => {
 
     const update = await User.findByIdAndUpdate(user.id, updateData, { new: true });
     const data = {
-      name: update.name,
-      email: update.email,
-      role: update.role
+      user: {
+        name: update.name,
+        email: update.email,
+        role: update.role,
+      },
     };
     res.status(200).json({ message: "User updated successfully", data });
   } catch (error) {

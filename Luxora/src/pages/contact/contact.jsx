@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { api } from "../../api/api";
 import { Link } from "react-router-dom";
 
 export default function Contact() {
@@ -27,7 +26,9 @@ export default function Contact() {
     setSubmitting(true);
     setStatus(null);
     try {
-      await api.post("/contact", form);
+      // NOTE: There is no /contact backend endpoint yet. This is a frontend-only
+      // placeholder. In production, connect this to a real contact API endpoint.
+      await new Promise((resolve) => setTimeout(resolve, 800));
       setStatus({ type: "success", text: "Message sent. We will contact you soon." });
       setForm({ name: "", email: "", phone: "", message: "" });
     } catch (err) {

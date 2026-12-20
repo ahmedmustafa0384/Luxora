@@ -30,18 +30,13 @@ export default function Dashboard() {
     async function loadStats() {
       setLoading(true);
       try {
-        const res = await authApi
-          .dashboard()
-          .then((res) => {
-            setStats({
-              rooms: res.data.rooms,
-              users: res.data.users,
-              bookings: res.data.bookings,
-            });
-          })
-          .catch((e) => {
-            return null;
-          });
+        const res = await authApi.dashboard();
+        const d = res?.data?.data ?? res?.data ?? {};
+        setStats({
+          rooms: d.rooms ?? 0,
+          users: d.users ?? 0,
+          bookings: d.bookings ?? 0,
+        });
       } catch (err) {
         console.error("Dashboard stats load failed", err);
       } finally {
@@ -327,7 +322,7 @@ function RecentRooms() {
             </div>
             <div className="text-right">
               <p className="font-bold text-amber-600 dark:text-amber-500">
-                ${r.price}
+                ${r.price ?? "—"}
               </p>
               <p className="text-xs text-gray-500 dark:text-slate-400">
                 {r.status || "Available"}

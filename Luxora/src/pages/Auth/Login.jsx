@@ -34,9 +34,8 @@ export default function Login() {
         return;
       }
       navigate("/");
-      window.location.reload();
     } catch (err) {
-      console.log(error)
+      console.error(err)
       setError(err?.response?.data?.message || err?.message || "Login failed");
     } finally {
       setSubmitting(false);

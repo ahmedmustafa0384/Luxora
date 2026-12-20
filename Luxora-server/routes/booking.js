@@ -1,4 +1,5 @@
-const { Router } = require("express");
+const express = require("express");
+const { Router } = express;
 const router = Router();
 const {
     createBooking,
@@ -10,8 +11,12 @@ const {
     getBookingsByRoom,
     getBookingsByUser,
     getMyBookings,
+    handleStripeWebhook,
 } = require("../controllers/booking");
 const { isAuth, authorize } = require("../middlewares/auth");
+
+// Stripe webhook requires raw body for signature verification
+router.post("/webhook", express.raw({ type: "application/json" }), handleStripeWebhook);
 
 // Regular user creates a booking for themselves
 router.post("/", isAuth, createBooking);
