@@ -38,7 +38,7 @@ export default function Register() {
         setSubmitting(false);
         return;
       }
-      navigate("/login");
+      navigate("/user/me");
     } catch (err) {
       setError(
         err?.response?.data?.message || err?.message || "Registration failed"

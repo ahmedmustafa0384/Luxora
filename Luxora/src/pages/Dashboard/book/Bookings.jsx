@@ -233,9 +233,13 @@ export default function BookingsAdmin() {
               className="px-2 py-1 border rounded"
             >
               <option value="">All statuses</option>
-              <option value="pending">pending</option>
-              <option value="confirmed">confirmed</option>
-              <option value="cancelled">cancelled</option>
+              <option value="pending_payment">Pending Payment</option>
+              <option value="booked">Booked</option>
+              <option value="checked-in">Checked In</option>
+              <option value="checked-out">Checked Out</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="expired">Expired</option>
+              <option value="failed">Failed</option>
             </select>
             <input
               placeholder="Search"
@@ -363,6 +367,7 @@ export default function BookingsAdmin() {
                     <th className="p-2">Check-out</th>
                     <th className="p-2">Guests</th>
                     <th className="p-2">Status</th>
+                    <th className="p-2">Payment</th>
                     <th className="p-2 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -398,13 +403,15 @@ export default function BookingsAdmin() {
                           >
                             <FaEye />
                           </button>
-                          <button
-                            title="Cancel"
-                            onClick={() => cancel(b)}
-                            className="px-2 py-1 bg-yellow-500 text-white rounded"
-                          >
-                            <FaTimes />
-                          </button>
+                          {(b.status === "pending_payment" || b.status === "booked") && (
+                            <button
+                              title="Cancel"
+                              onClick={() => cancel(b)}
+                              className="px-2 py-1 bg-yellow-500 text-white rounded"
+                            >
+                              <FaTimes />
+                            </button>
+                          )}
                           <button
                             title="Delete"
                             onClick={() => remove(b)}

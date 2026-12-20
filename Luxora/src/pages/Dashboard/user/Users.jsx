@@ -32,11 +32,11 @@ export default function UsersAdminPage() {
       const params = { page, limit };
       if ((q ?? search).trim()) params.q = q ?? search;
       const res = await api.get("/user", { params });
-      // adapt to server response shape
-      const data = res?.data?.users ?? res?.data ?? {};
-      const list = data?.data ?? (Array.isArray(data) ? data : []);
+      // adapt to server response shape: { users, totalUsers, page, limit }
+      const data = res?.data ?? {};
+      const list = data?.users ?? (Array.isArray(data) ? data : []);
       setUsers(list);
-      setTotal(data?.totalUsers ?? data?.total ?? list.length);
+      setTotal(data?.totalUsers ?? list.length);
     } catch (e) {
       console.error(e);
       setError("Failed to load users");

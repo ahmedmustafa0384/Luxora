@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
-import { bookApi } from "../api/api";
+import { bookApi, roomsApi } from "../api/api";
 import { useAuth } from "../context/Auth";
 import Visible from "../components/Visible/Visible";
 
@@ -15,9 +15,24 @@ export default function Book() {
     checkOut: searchParams.get("checkOut") || "",
     guests: Number(searchParams.get("guests")) || 1,
   });
+  const [rooms, setRooms] = useState([]);
+  const [roomsLoading, setRoomsLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [status, setStatus] = useState(null); 
+  const [status, setStatus] = useState(null);
   const [booking, setBooking] = useState(null);
+
+  useEffect(() => {
+    if (form.roomId) return;
+    setRoomsLoading(true);
+    roomsApi
+      .getRooms({ page: 1, limit: 100 })
+      .then((res) => {
+        const list = res?.data?.data ?? res?.data ?? [];
+        setRooms(Array.isArray(list) ? list : []);
+      })
+      .catch(() => setRooms([]))
+      .finally(() => setRoomsLoading(false));
+  }, [form.roomId]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -29,7 +44,8 @@ export default function Book() {
   }
 
   function validate() {
-    const { checkIn, checkOut, guests } = form;
+    const { checkIn, checkOut, guests, roomId } = form;
+    if (!roomId) return "Please select a room.";
     if (!checkIn || !checkOut || !guests) return "Please fill all fields.";
     const inDate = new Date(checkIn);
     const outDate = new Date(checkOut);
@@ -153,6 +169,35 @@ export default function Book() {
                 <option value={1}>1 — Single</option>
                 <option value={2}>2 — Double</option>
                 <option value={3}>3 — Suite</option>
+              </select>
+            </div>
+
+            <div className="sm:col-span-1">
+              <label
+                htmlFor="roomId"
+                className="text-sm text-gray-600 dark:text-gray-300"
+              >
+                Room
+              </label>
+              <select
+                id="roomId"
+                name="roomId"
+                value={form.roomId}
+                onChange={handleChange}
+                className="mt-1 w-full px-3 py-2 rounded border bg-gray-50 dark:bg-gray-700"
+              >
+                <option value="">Select a room</option>
+                {roomsLoading ? (
+                  <option disabled>Loading rooms...</option>
+                ) : rooms.length === 0 ? (
+                  <option disabled>No rooms available</option>
+                ) : (
+                  rooms.map((r) => (
+                    <option key={r._id} value={r._id}>
+                      {r.roomNumber} — {r.roomType || r.name || "Room"}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
 

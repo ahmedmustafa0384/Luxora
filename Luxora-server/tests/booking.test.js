@@ -205,6 +205,87 @@ describe("Booking: additional integration tests (/api/book/my, /api/book/admin, 
     });
     expect(overlapRes.status).toBe(400);
   });
+
+  it("DELETE /api/book/:id deletes a booking (admin only)", async () => {
+    const adminToken = await getAdminToken();
+    const roomRes = await agent
+      .post("/api/room/create")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ roomNumber: "601", price: 100, roomType: "deluxe" });
+    const room = roomRes.body.room;
+
+    const user = await createUser({ email: "deleter@example.com", password: "Password123!" });
+    const loginRes = await agent.post("/api/user/login").send({
+      email: "deleter@example.com",
+      password: "Password123!",
+    });
+    const token = loginRes.body.token;
+
+    const checkIn = new Date(Date.now() + 86400000).toISOString();
+    const checkOut = new Date(Date.now() + 2 * 86400000).toISOString();
+
+    const createRes = await agent
+      .post("/api/book")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ checkIn, checkOut, guests: 1, roomId: room._id });
+    const bookingId = createRes.body.bookingId;
+
+    // Non-admin cannot delete
+    const forbidRes = await agent
+      .delete(`/api/book/${bookingId}`)
+      .set("Authorization", `Bearer ${token}`);
+    expect(forbidRes.status).toBe(403);
+
+    // Admin deletes successfully
+    const delRes = await agent
+      .delete(`/api/book/${bookingId}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(delRes.status).toBe(200);
+    expect(delRes.body.message).toBe("Booking deleted");
+
+    // Booking is gone
+    const getRes = await agent
+      .get(`/api/book/${bookingId}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(getRes.status).toBe(404);
+  });
+
+  it("allows re-booking after a cancelled overlapping booking is removed (no active overlap remains)", async () => {
+    const adminToken = await getAdminToken();
+    const roomRes = await agent
+      .post("/api/room/create")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ roomNumber: "602", price: 100, roomType: "deluxe" });
+    const room = roomRes.body.room;
+
+    const user = await createUser({ email: "rebook@example.com", password: "Password123!" });
+    const loginRes = await agent.post("/api/user/login").send({
+      email: "rebook@example.com",
+      password: "Password123!",
+    });
+    const token = loginRes.body.token;
+
+    const checkIn1 = new Date(Date.now() + 86400000).toISOString();
+    const checkOut1 = new Date(Date.now() + 3 * 86400000).toISOString();
+
+    const createRes = await agent
+      .post("/api/book")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ checkIn: checkIn1, checkOut: checkOut1, guests: 1, roomId: room._id });
+    const bookingId = createRes.body.bookingId;
+
+    // Cancel the booking — no other active bookings remain, so room becomes available
+    await agent
+      .put(`/api/book/${bookingId}/cancel`)
+      .set("Authorization", `Bearer ${token}`);
+
+    // Re-book the same dates — should succeed now that the previous booking is cancelled
+    const rebookRes = await agent
+      .post("/api/book")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ checkIn: checkIn1, checkOut: checkOut1, guests: 1, roomId: room._id });
+    expect(rebookRes.status).toBe(201);
+  });
 });
 
 describe("Booking: creation", () => {

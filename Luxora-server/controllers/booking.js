@@ -2,7 +2,12 @@ const Book = require("../models/booking");
 const Room = require("../models/room");
 const User = require("../models/user");
 const mongoose = require("mongoose");
-const stripe = process.env.STRIPE_SECRET_KEY ? require("stripe")(process.env.STRIPE_SECRET_KEY) : null;
+// Lazy Stripe initialization — returns null if STRIPE_SECRET_KEY is not set,
+// so the module loads cleanly in test/standalone without breaking.
+const getStripe = () => {
+  if (!process.env.STRIPE_SECRET_KEY) return null;
+  return require("stripe")(process.env.STRIPE_SECRET_KEY);
+};
 const { sendBookingEmail } = require("../services/emailService");
 
 // Helper: Normalize to UTC midnight to avoid timezone shifts
@@ -151,8 +156,9 @@ const createBooking = async (req, res) => {
 
             // Stripe Checkout Session (optional — only when STRIPE_SECRET_KEY is set)
             let checkoutSession = null;
-            if (stripe) {
-                checkoutSession = await stripe.checkout.sessions.create({
+            const stripeClient = getStripe();
+            if (stripeClient) {
+                checkoutSession = await stripeClient.checkout.sessions.create({
                     payment_method_types: ['card'],
                     line_items: [{
                         price_data: {
@@ -194,14 +200,15 @@ const createBooking = async (req, res) => {
 
 // Webhook Handler with strict signature verification & lazy Stripe check
 const handleStripeWebhook = async (req, res) => {
-    if (!stripe) {
+    const stripeClient = getStripe();
+    if (!stripeClient) {
         return res.status(400).json({ message: "Stripe not configured" });
     }
     const sig = req.headers['stripe-signature'];
     let event;
 
     try {
-        event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+        event = stripeClient.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
     } catch (err) {
         return res.status(400).send(`Webhook Error: ${err.message}`);
     }
@@ -407,10 +414,18 @@ const deleteBooking = async (req, res) => {
         const executeDelete = async (session) => {
             const { id } = req.params;
             // Hard delete restricted to admins
-            if (req.user.role !== "admin") return res.status(403).json({ message: "Admins only" });
+            if (req.user.role !== "admin") {
+                const err = new Error("Admins only");
+                err.statusCode = 403;
+                throw err;
+            }
 
             const booking = await Book.findById(id).session(session);
-            if (!booking) return res.status(404).json({ message: "Booking not found" });
+            if (!booking) {
+                const err = new Error("Booking not found");
+                err.statusCode = 404;
+                throw err;
+            }
 
             const roomId = booking.room;
 
@@ -425,8 +440,6 @@ const deleteBooking = async (req, res) => {
                     await room.save({ session });
                 }
             }
-
-            res.status(200).json({ message: "Booking deleted" });
         };
 
         if (session) {
@@ -436,8 +449,10 @@ const deleteBooking = async (req, res) => {
         } else {
             await executeDelete(null);
         }
+        res.status(200).json({ message: "Booking deleted" });
     } catch (error) {
-        res.status(500).json({ message: "Server error" });
+        const status = error.statusCode || 500;
+        res.status(status).json({ message: error.message || "Server error" });
     } finally {
         if (session) session.endSession();
     }
@@ -511,10 +526,11 @@ const getMyBookings = async (req, res) => {
 const handleStripeSession = async (req, res) => {
         try {
             const { sessionId } = req.params;
-            if (!stripe) {
+            const stripeClient = getStripe();
+            if (!stripeClient) {
                 return res.status(200).json({ session: null, message: "Stripe not configured" });
             }
-            const session = await stripe.checkout.sessions.retrieve(sessionId);
+            const session = await stripeClient.checkout.sessions.retrieve(sessionId);
             return res.status(200).json({ session });
         } catch (error) {
             return res.status(500).json({ message: "Server error" });

@@ -264,6 +264,7 @@ export default function UserDashboard() {
                     <th className="p-2">Price</th>
                     <th className="p-2">Status</th>
                     <th className="p-2">Payment</th>
+                      <th className="p-2">Actions</th>
                   </tr>
                 </thead>
                 <tbody>

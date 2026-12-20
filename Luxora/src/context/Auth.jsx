@@ -68,7 +68,7 @@ export function AuthProvider({ children }) {
 
   async function updateUser(payload) {
     const res = await authApi.put("/user/me", payload);
-    const updated = res?.data?.user ?? res?.data ?? null;
+    const updated = res?.data?.data?.user ?? res?.data?.user ?? null;
     if (updated) setUser(updated);
     return res;
   }
