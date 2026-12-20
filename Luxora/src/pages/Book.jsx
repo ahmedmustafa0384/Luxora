@@ -1,17 +1,18 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { bookApi, api } from "../api/api";
+import React, { useState, useEffect } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { bookApi } from "../api/api";
 import { useAuth } from "../context/Auth";
 import Visible from "../components/Visible/Visible";
 
 export default function Book() {
   const { isLogin } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [form, setForm] = useState({
-    checkIn: "",
-    checkOut: "",
-    guests: 1,
+    checkIn: searchParams.get("checkIn") || "",
+    checkOut: searchParams.get("checkOut") || "",
+    guests: Number(searchParams.get("guests")) || 1,
   });
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState(null); 
@@ -62,6 +63,11 @@ export default function Book() {
         guests: form.guests,
       });
       const created = res?.data?.booking ?? res?.data;
+      const checkoutUrl = res?.data?.url;
+      if (checkoutUrl) {
+        window.location.href = checkoutUrl;
+        return;
+      }
       setBooking(created || null);
       setStatus({ type: "success", text: "Booking created successfully." });
     } catch (error) {
@@ -215,7 +221,7 @@ export default function Book() {
 
               <div className="mt-4 flex gap-3">
                 <Link
-                  to={`/bookings/${booking._id ?? booking.id}`}
+                  to={`/dashboard/bookings/${booking._id ?? booking.id}`}
                   className="px-3 py-2 border rounded text-sm"
                 >
                   View booking

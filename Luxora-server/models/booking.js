@@ -12,7 +12,8 @@ const bookSchema = new mongoose.Schema({
     },
     maxOccupancy: {
         type: Number,
-        required: true
+        required: true,
+        min: 1
     },
     checkIn: {
         type: Date,
@@ -24,8 +25,24 @@ const bookSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ["booked", "checked-in", "checked-out", "cancelled"],
-        default: "booked"
-    }
+        enum: ["pending_payment", "booked", "checked-in", "checked-out", "cancelled", "failed", "expired"],
+        default: "pending_payment"
+    },
+    paymentStatus: {
+        type: String,
+        enum: ["unpaid", "paid", "refunded"],
+        default: "unpaid"
+    },
+    totalAmount: {
+        type: Number,
+        required: true
+    },
+    nights: {
+        type: Number,
+        required: true,
+        min: 1
+    },
+    stripeSessionId: String,
+    paymentIntentId: String,
 }, { timestamps: true })
 module.exports = mongoose.model("Book", bookSchema)

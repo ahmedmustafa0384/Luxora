@@ -6,15 +6,29 @@ const api = axios.create({
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
-    Authorization: Cookies.get("token") || ""
   }
 });
 
-function setAuthTokenFromCookie() {
+// Attach the current Bearer token via an axios request interceptor
+api.interceptors.request.use((config) => {
   const token = Cookies.get("token");
-  if (token) api.defaults.headers.common.Authorization = token;
-}
-setAuthTokenFromCookie();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Handle 401 responses cleanly: clear stale token and cookie
+api.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      Cookies.remove("token");
+      delete api.defaults.headers.common.Authorization;
+    }
+    return Promise.reject(error);
+  }
+);
 
 const authApi = {
   async login({ email, password }) {
@@ -22,7 +36,6 @@ const authApi = {
     const token = res.data?.token;
     if (token) {
       Cookies.set("token", token, { expires: 7, sameSite: "lax" });
-      api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
     }
     return res.data;
   },
@@ -32,7 +45,6 @@ const authApi = {
     const token = res.data?.token;
     if (token) {
       Cookies.set("token", token, { expires: 7, sameSite: "lax" });
-      api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
     }
     return res.data;
   },
@@ -65,7 +77,7 @@ const roomsApi = {
   deleteRoom(id) { return api.put(`/room/${id}`, { status: "deleted" }); },
 };
 const bookApi = {
-  createBooking(payload) { return api.post("/book/book", payload); }, // POST /api/book/book
+  createBooking(payload) { return api.post("/book", payload); }, // POST /api/book
   getBookings(params = {}) { return api.get("/book", { params }); },   // GET /api/book
   getBooking(id) { return api.get(`/book/${id}`); },                   // GET /api/book/:id
   updateBooking(id, payload) { return api.put(`/book/${id}`, payload); },
@@ -84,4 +96,4 @@ api.dashboard = authApi.dashboard;
 api.logout = authApi.logout;
 
 export default api;
-export { api, setAuthTokenFromCookie, authApi, roomsApi, bookApi };
+export { api, authApi, roomsApi, bookApi };

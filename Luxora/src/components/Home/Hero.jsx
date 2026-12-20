@@ -1,29 +1,32 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Visible from "../Visible/Visible";
 import { FaStar } from "react-icons/fa";
 import banner1 from "./assets/banner1.jpg";
 import banner2 from "./assets/banner2.png";
 import shapeLine1 from "./assets/shape-line1.png";
-import { bookApi } from "../../api/api";
 
 export default function Hero() {
-  const payload = {
-    checkIn: "",
-    checkOut: "",
-    guests: "",
-  };
-  const check = () => {
-    bookApi
-      .createBooking(payload)
-      .then((res) => {
-        alert("Booking created successfully!");
-      })
-      .catch((err) => {
-        console.error("Error creating booking:", err);
-        alert(
-          err.response?.data?.message ||
-            "Error creating booking. Please try again."
-        );
-      });
+  const navigate = useNavigate();
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [guests, setGuests] = useState("1");
+
+  const handleCheckAvailability = () => {
+    if (!checkIn || !checkOut || !guests) {
+      alert("Please select check-in, check-out, and number of guests.");
+      return;
+    }
+    const inDate = new Date(checkIn);
+    const outDate = new Date(checkOut);
+    if (inDate >= outDate) {
+      alert("Check-out must be after check-in.");
+      return;
+    }
+    navigate({
+      pathname: "/book",
+      search: `?checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}&guests=${encodeURIComponent(guests)}`,
+    });
   };
   return (
     <>
@@ -89,7 +92,8 @@ export default function Hero() {
             id="hero-checkIn"
             type="date"
             className="dark:bg-coffee text-fff  px-2 py-1 rounded"
-            onChange={(e) => (payload.checkIn = e.target.value)}
+            value={checkIn}
+            onChange={(e) => setCheckIn(e.target.value)}
           />
         </div>
 
@@ -108,9 +112,8 @@ export default function Hero() {
             id="hero-checkOut"
             type="date"
             className="dark:bg-coffee text-fff px-2 py-1 rounded"
-            onChange={(e) => {
-              payload.checkOut = e.target.value;
-            }}
+            value={checkOut}
+            onChange={(e) => setCheckOut(e.target.value)}
           />
         </div>
 
@@ -127,9 +130,8 @@ export default function Hero() {
           <select
             id="hero-guests"
             className="text-coffee px-2 py-1 rounded"
-            onChange={(e) => {
-              payload.guests = e.target.value;
-            }}
+            value={guests}
+            onChange={(e) => setGuests(e.target.value)}
           >
             <option value="1">1</option>
             <option value="2">2</option>
@@ -139,9 +141,7 @@ export default function Hero() {
 
         <div
           className="bg-black text-white flex-1 md:max-w-[250px] text-center flex justify-center items-center text-xl font-semibold hover:bg-coffee transition-all cursor-pointer py-4 md:py-0"
-          onClick={() => {
-            check();
-          }}
+          onClick={handleCheckAvailability}
         >
           CHECK <br className="block md:hidden" /> AVAILABILITY
         </div>

@@ -73,8 +73,32 @@ const login = async (req, res) => {
 };
 const getAllUsers = async (req, res) => {
   try {
-    const users = await User.find({}, ["name", "email", "role"]);
-    res.status(200).json({ message: "Get all users success", users });
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const q = req.query.q || "";
+
+    const query = q
+      ? {
+          $or: [
+            { name: { $regex: q, $options: "i" } },
+            { email: { $regex: q, $options: "i" } },
+          ],
+        }
+      : {};
+
+    const users = await User.find(query, ["name", "email", "role"])
+      .skip((page - 1) * limit)
+      .limit(limit);
+
+    const totalUsers = await User.countDocuments(query);
+
+    res.status(200).json({
+      message: "Get all users success",
+      users,
+      totalUsers,
+      page,
+      limit,
+    });
   } catch (error) {
     console.log("errer get all users", error);
     res.status(500).json({ message: "Server error" });
@@ -84,12 +108,12 @@ const getCorrentUser = async (req, res) => {
   try {
     const user = req.user;
     const userData = await User.findById(user.id, ["name", "email", "role",]);
-    data = {
+    const data = {
       name: userData.name,
       email: userData.email,
       role: userData.role,
     }
-    res.status(200).json({ massage: "get user scuccess", data });
+    res.status(200).json({ message: "get user success", data });
   } catch (error) {
     console.log("errer get user by id", error);
     return res.status(500).json({ message: "Server error" });
@@ -97,16 +121,20 @@ const getCorrentUser = async (req, res) => {
 };
 const updateCorrentUser = async (req, res) => {
   try {
-    const user = req.user
+    const user = req.user;
     const { name, password } = req.body;
 
-    const passwordHash = await bcrypt.hash(password, 10);
-    const update = await User.findByIdAndUpdate(user.id, { name, password: passwordHash }, { new: true },);
-    data = {
+    const updateData = { name };
+    if (password) {
+      updateData.password = await bcrypt.hash(password, 10);
+    }
+
+    const update = await User.findByIdAndUpdate(user.id, updateData, { new: true });
+    const data = {
       name: update.name,
       email: update.email,
       role: update.role
-    }
+    };
     res.status(200).json({ message: "User updated successfully", data });
   } catch (error) {
     console.log("errer update user by id", error);
@@ -165,15 +193,18 @@ const deleteUserById = async (req, res) => {
 };
 const dashboard = async (req, res) => {
   try {
-    const users = await User.countDocuments({})
-    const bookings = await Booking.countDocuments({})
-    const rooms = await Room.countDocuments({})
-    res.status(200).json({ massage: "Dashboard data retrieved successfully", data: { users, bookings, rooms } });
+    const users = await User.countDocuments({});
+    const bookings = await Booking.countDocuments({});
+    const rooms = await Room.countDocuments({});
+    res.status(200).json({
+      message: "Dashboard data retrieved successfully",
+      data: { users, bookings, rooms },
+    });
   } catch (error) {
     console.log("error on get dashboard data", error);
-
+    return res.status(500).json({ message: "Server error" });
   }
-}
+};
 
 module.exports = {
   register,

@@ -2,41 +2,100 @@ const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const mongoose = require("mongoose");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
 
 const app = express();
 dotenv.config();
 
+// Validate required environment variables on startup
+const requiredEnv = ["MONGO_URI", "JWT_SECRET"];
+const missing = requiredEnv.filter((k) => !process.env[k]);
+if (missing.length > 0) {
+    console.error(`❌ Missing required environment variables: ${missing.join(", ")}`);
+    process.exit(1);
+}
+
+const isProduction = process.env.NODE_ENV === "production";
+
+// Security Middleware
+app.use(helmet());
+
+// Global Rate Limiting
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 200, // Limit each IP to 200 requests per window
+    message: { message: "Too many requests, please try again later." }
+});
+app.use("/api/", limiter);
+
+// Auth Rate Limiting (Brute-force protection)
+const authLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000, // 1 hour
+    max: 15, // Limit each IP to 15 attempts per hour
+    message: { message: "Too many authentication attempts, please try again after an hour." }
+});
+
 // Middleware
-const CLIENT_URL = process.env.CLIENT_URL;
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
 app.use(cors({
-    origin: CLIENT_URL,
+    origin: (origin, callback) => {
+        // Allow requests with no origin (like mobile apps or curl requests)
+        if (!origin) return callback(null, true);
+        if (origin === CLIENT_URL) {
+            callback(null, true);
+        } else {
+            callback(new Error("Not allowed by CORS"));
+        }
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "Accept", "X-Requested-With"]
 }));
-app.use(express.json());
+app.use(express.json({ limit: "10kb" })); // Limit payload size to 10kb
 
 // Database connection
-mongoose
-    .connect(process.env.MONGO_URI)
-    .then(() => console.log("✅ MongoDB connected"))
-    .catch((err) => console.error("❌ MongoDB error:", err));
+if (process.env.NODE_ENV !== 'test') {
+    mongoose
+        .connect(process.env.MONGO_URI)
+        .then(() => console.log("✅ MongoDB connected"))
+        .catch((err) => {
+            console.error("❌ MongoDB error:", err.message);
+            process.exit(1);
+        });
+}
 
 // Routes
+app.use("/api/user/login", authLimiter);
+app.use("/api/user/register", authLimiter);
+
 app.use("/api/room", require("./routes/room"));
 app.use("/api/user", require("./routes/user"));
 app.use("/api/book", require("./routes/booking"));
 
-// Error handling
+// 404 handler for unmatched routes
+app.use((req, res) => {
+    res.status(404).json({ message: "Route not found" });
+});
+
+// Centralized error handler — does not leak stack traces in production
 app.use((err, req, res, next) => {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    const status = err.status || err.statusCode || 500;
+    const message = err.message || "Server error";
+    const response = { message };
+    if (!isProduction) {
+        response.stack = err.stack;
+    }
+    res.status(status).json(response);
 });
 
 // Start server
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-});
+if (process.env.NODE_ENV !== 'test') {
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+        console.log(`🚀 Server running on port ${PORT}`);
+    });
+}
 
 module.exports = app;

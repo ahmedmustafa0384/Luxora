@@ -117,7 +117,7 @@ export default function BookingsAdmin() {
       // Try admin create endpoint first (expects auth + admin)
       let created;
       try {
-        const res = await api.post("/book/admin-create", payload);
+        const res = await api.post("/book/admin", payload);
         created = res?.data?.booking ?? res?.data;
       } catch (err) {
         // If admin endpoint not available or fails, try public create (bookApi)

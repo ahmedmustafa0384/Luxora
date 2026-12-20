@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { api, roomsApi } from "../../api/api";
+import { roomsApi } from "../../api/api";
 import about from "./assets/about.jpg";
 import about1 from "./assets/about1.jpg";
 import about2 from "./assets/about2.jpg";
@@ -31,7 +31,7 @@ export default function About() {
     gallery: [about, about1, about2],
   };
 
-  const [stats, setStats] = useState({ rooms: null, bookings: null, staff: hotel.stats?.staff || 48 });
+  const [stats, setStats] = useState({ rooms: null, bookings: hotel.stats.bookings, staff: hotel.stats?.staff || 48 });
   const [loading, setLoading] = useState(true);
   const [current, setCurrent] = useState(0);
   const timerRef = useRef(null);
@@ -45,14 +45,7 @@ export default function About() {
         const roomsRes = await roomsApi.getRooms({ page: 1, limit: 1 });
         const totalRooms = roomsRes?.data?.totalRooms ?? hotel.stats.rooms;
 
-        let bookingsCount = hotel.stats.bookings;
-        try {
-          const b = await api.get("/booking");
-          bookingsCount = b?.data?.total ?? (Array.isArray(b?.data) ? b.data.length : bookingsCount);
-        } catch (e) {
-        }
-
-        if (mounted) setStats({ rooms: totalRooms, bookings: bookingsCount, staff: stats.staff });
+        if (mounted) setStats({ rooms: totalRooms, bookings: hotel.stats.bookings, staff: stats.staff });
       } catch (e) {
         console.error("loadStats error", e);
       } finally {

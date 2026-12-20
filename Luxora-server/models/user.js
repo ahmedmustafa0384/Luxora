@@ -28,8 +28,8 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['user', 'receptionist', 'admin'],
-        default: 'user'
+        enum: ['guest', 'receptionist', 'manager', 'admin'],
+        default: 'guest'
     },
 }, { timestamps: true })
 

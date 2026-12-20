@@ -2,21 +2,23 @@
 
 This document contains all the main RESTful APIs for the Hotel Booking Application with explanations.
 
+Base path: `/api`
+
 ---
 
-## 1. Authentication & Users
+## 1. Authentication & Users (`/api/user`)
 
 ### **Register User**
 
-POST /user/register
+POST `/api/user/register`
 
 - Registers a new user.
 - Request body: `{ "name": "John Doe", "email": "john@example.com", "password": "123456" }`
-- Response: user info + JWT token
+- Response: `{ "message": "User registered successfully" }`
 
 ### **Login User**
 
-POST /user/login
+POST `/api/user/login`
 
 - Authenticates a user and returns a JWT token.
 - Request body: `{ "email": "john@example.com", "password": "123456" }`
@@ -24,174 +26,182 @@ POST /user/login
 
 ### **Get Current User**
 
-GET /users/me
+GET `/api/user/me`
 
 - Returns details of the currently logged-in user.
-- Requires Authorization header with Bearer token.
+- Requires `Authorization: Bearer <token>` header.
 
-### **Update User**
+### **Update Current User**
 
-PUT /users/me
+PUT `/api/user/me`
 
-- Update user details.
-- Request body: `{ "name": "New Name", "email": "newemail@example.com" }`
+- Update user details. Password is only hashed/updated if provided.
+- Request body: `{ "name": "New Name", "password": "optional" }`
 
-### **Delete User**
+### **Dashboard (Admin)**
 
-DELETE /users/me
+GET `/api/user/dashboard`
 
-- Deletes the current user's account.
+- Returns dashboard stats: users, bookings, rooms count.
+- Requires `isAuth` + `authorize("admin")`.
 
----
+### **List All Users (Admin)**
 
-## 2. Hotels
+GET `/api/user/`
 
-### **List Hotels**
+- Paginated (`page`, `limit`) and searchable (`q` on name/email).
+- Requires `isAuth` + `authorize("admin")`.
 
-GET /hotels
+### **Get User by ID (Admin)**
 
-- Retrieves a list of all hotels.
-- Supports filters: `?city=London&minPrice=50&maxPrice=200`
+GET `/api/user/:id`
 
-### **Get Hotel Details**
+- Requires `isAuth` + `authorize("admin")`.
 
-GET /hotels/{id}
+### **Update User Role (Admin)**
 
-- Get detailed info about a specific hotel by ID.
+PUT `/api/user/:id/role`
 
-### **Add Hotel** _(Admin Only)_
+- Requires `isAuth` + `authorize("admin")`.
+- Request body: `{ "role": "user" | "receptionist" | "admin" }`
 
-POST /hotels
+### **Delete User (Admin)**
 
-- Adds a new hotel to the system.
-- Request body: `{ "name": "Hotel Lux", "location": "Paris", "description": "Nice hotel", "rating": 4.5 }`
+DELETE `/api/user/:id`
 
-### **Update Hotel** _(Admin Only)_
-
-PUT /hotels/{id}
-
-- Updates hotel information.
-
-### **Delete Hotel** _(Admin Only)_
-
-DELETE /hotels/{id}
-
-- Removes a hotel.
+- Requires `isAuth` + `authorize("admin")`.
 
 ---
 
-## 3. Rooms
+## 2. Rooms (`/api/room`)
 
-### **List Rooms in a Hotel**
+### **Create Room (Admin)**
 
-GET /rooms/
+POST `/api/room/create`
 
-- Retrieves all rooms in a specific hotel.
+- Requires `isAuth` + `authorize("admin")`.
+- Request body: `{ "roomNumber", "price", "roomType", "amenities?" }`
 
-### **Get Room Details**
+### **List Rooms (Admin)**
 
-GET /rooms/{id}
+GET `/api/room/`
 
-- Get detailed info about a room.
+- Paginated (`page`, `limit`).
+- Requires `isAuth` + `authorize("admin")`.
 
-### **Add Room** _(Admin Only)_
+### **Get Room by Number (Public)**
 
-POST /hotels/{id}/rooms
+GET `/api/room/:roomNumber`
 
-- Add a new room to a hotel.
-- Request body: `{ "room_number": 101, "type": "Double", "price": 120, "is_available": true }`
+- No auth required.
 
-### **Update Room** _(Admin Only)_
+### **Update Room (Admin)**
 
-PUT /rooms/{id}
+PUT `/api/room/:id`
 
-- Update room details.
+- Requires `isAuth` + `authorize("admin")`.
 
-### **Delete Room** _(Admin Only)_
+### **Get Room by ID (Admin)**
 
-DELETE /rooms/{id}
+GET `/api/room/id/:id`
 
-- Remove a room.
+- Requires `isAuth` + `authorize("admin")`.
+
+### **Restore Room (Admin)**
+
+POST `/api/room/:id/restore`
+
+- Sets room status to `available`.
+- Requires `isAuth` + `authorize("admin")`.
 
 ---
 
-## 4. Bookings
+## 3. Bookings (`/api/book`)
 
-### **Create Booking**
+### **Create Booking (Self)**
 
-POST /bookings
+POST `/api/book/book`
 
-- Book a room.
-- Request body: `{ "room_id": 1, "check_in": "2025-09-01", "check_out": "2025-09-05" }`
+- Requires `isAuth`.
+- Request body: `{ "checkIn", "checkOut", "guests", "roomId" }`
+- Validates date overlap against non-cancelled bookings.
+- Computes `nights` and `totalAmount` from `Room.price`.
+- Creates a Stripe checkout session.
 
-### **Get User Bookings**
+### **Create Booking for Another User (Admin)**
 
-GET /bookings
+POST `/api/book/admin`
 
-- Lists all bookings for the logged-in user.
+- Requires `isAuth` + `authorize("admin")`.
+- Accepts optional `userId` in body to book on behalf of another user.
+
+### **My Bookings**
+
+GET `/api/book/my`
+
+- Requires `isAuth`. Returns the current user's bookings.
 
 ### **Get Booking Details**
 
-GET /bookings/{id}
+GET `/api/book/:id`
 
-- Get details of a specific booking.
+- Requires `isAuth`. Owner or admin only (IDOR protection).
 
-### **Update Booking**
+### **List All Bookings (Admin)**
 
-PUT /bookings/{id}
+GET `/api/book/`
 
-- Modify an existing booking (dates, etc.)
+- Requires `isAuth` + `authorize("admin")`.
+
+### **Update Booking (Admin)**
+
+PUT `/api/book/:id`
+
+- Requires `isAuth` + `authorize("admin")`.
+- Recomputes `nights`/`totalAmount` when dates or room change.
+
+### **Delete Booking (Admin)**
+
+DELETE `/api/book/:id`
+
+- Requires `isAuth` + `authorize("admin")`.
 
 ### **Cancel Booking**
 
-DELETE /bookings/{id}
+PUT `/api/book/:id/cancel`
 
-- Cancel a booking.
+- Requires `isAuth`. Owner or admin only.
 
----
+### **Bookings by Room (Admin)**
 
-## 5. Payments (Optional, enhances portfolio)
+GET `/api/book/room/:roomId`
 
-### **Make Payment**
+- Requires `isAuth` + `authorize("admin")`.
 
-POST /payments
+### **Bookings by User (Admin)**
 
-- Execute a payment for a booking.
-- Request body: `{ "booking_id": 1, "amount": 500, "method": "Stripe" }`
+GET `/api/book/user/:userId`
 
-### **Get Payment Details**
-
-GET /payments/{id}
-
-- Retrieve payment information.
+- Requires `isAuth` + `authorize("admin")`.
 
 ---
 
-## 6. Reviews
+## 4. Removed / outdated endpoints
 
-### **Add Review**
+The following endpoints described in earlier drafts do **not** exist in the
+current codebase and have been removed from this documentation:
 
-POST /hotels/{id}/reviews
+- `GET /hotels`, `GET /hotels/{id}`, `POST /hotels`, `PUT /hotels/{id}`,
+  `DELETE /hotels/{id}` — no Hotel model/routes exist.
+- `GET /rooms/`, `GET /rooms/{id}`, `POST /hotels/{id}/rooms`,
+  `PUT /rooms/{id}`, `DELETE /rooms/{id}` — rooms are under `/api/room`.
+- `GET /bookings`, `GET /bookings/{id}`, `PUT /bookings/{id}`,
+  `DELETE /bookings/{id}` — bookings are under `/api/book`.
+- `POST /payments`, `GET /payments/{id}` — no payments model/routes exist
+  (Stripe is used only for checkout sessions).
+- `POST /hotels/{id}/reviews`, `GET /hotels/{id}/reviews`,
+  `DELETE /reviews/{id}` — no reviews model/routes exist.
 
-- Add a review for a hotel.
-- Request body: `{ "rating": 5, "comment": "Great stay!" }`
-
-### **List Reviews**
-
-GET /hotels/{id}/reviews
-
-- Get all reviews for a hotel.
-
-### **Delete Review**
-
-DELETE /reviews/{id}
-
-- Delete a review (user or admin).
-
----
-
-> #**Note:**# 
-> in room  controler  we shode make  get revew in  the 
 
 
 

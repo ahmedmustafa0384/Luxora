@@ -59,11 +59,7 @@ export default function UserDashboard() {
   async function cancelBooking(booking) {
     if (!confirm(`Cancel booking ${booking._id || booking.id}?`)) return;
     try {
-      if (bookApi && typeof bookApi.cancelBooking === "function") {
-        await bookApi.cancelBooking(booking._id || booking.id);
-      } else {
-        await api.put(`/booking/${booking._id || booking.id}/cancel`);
-      }
+      await bookApi.cancelBooking(booking._id || booking.id);
       await loadBookings();
     } catch (err) {
       console.error("Cancel failed", err);
@@ -267,7 +263,7 @@ export default function UserDashboard() {
                       <td className="p-2">
                         {formatDate(b.checkOut || b.endDate)}
                       </td>
-                      <td className="p-2">${b.total || b.price || "—"}</td>
+                      <td className="p-2">${b.totalAmount ?? "—"}</td>
                       <td className="p-2">{b.status || "—"}</td>
                       <td className="p-2 text-right">
                      

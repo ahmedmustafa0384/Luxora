@@ -103,7 +103,7 @@ const updateRoom = async (req, res) => {
   try {
     const { id } = req.params;
     const update = req.body;
-    const updated = await Room.findByIdAndUpdate(id, update, { new: true });
+    const updated = await Room.findByIdAndUpdate(id, update, { new: true, runValidators: true });
     if (!updated) return res.status(404).json({ message: "Room not found" });
     return res.status(200).json({ message: "Room updated", room: updated });
   } catch (error) {

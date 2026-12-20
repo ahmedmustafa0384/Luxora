@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Cookies from "js-cookie";
-import authApi, { setAuthTokenFromCookie } from "../api/api";
+import authApi from "../api/api";
 
 const AuthContext = createContext();
 
@@ -8,15 +8,13 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(Cookies.get("token") || null);
   const [loading, setLoading] = useState(true);
-  const [isLogin, setIsLogin] = useState(false); // renamed from setIsLoin
+  const [isLogin, setIsLogin] = useState(false);
 
   useEffect(() => {
-    setAuthTokenFromCookie();
     const t = Cookies.get("token");
     setToken(t || null);
     setIsLogin(Boolean(t));
 
-    // if we have a token, try to fetch current user
     async function fetchMe() {
       if (!t) {
         setLoading(false);

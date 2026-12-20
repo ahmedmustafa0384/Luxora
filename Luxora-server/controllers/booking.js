@@ -2,55 +2,207 @@ const Book = require("../models/booking");
 const Room = require("../models/room");
 const User = require("../models/user");
 const mongoose = require("mongoose");
+const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+const { sendBookingEmail } = require("../services/emailService");
+
+// Helper: Normalize to UTC midnight to avoid timezone shifts
+const normalizeDate = (date) => {
+    const d = new Date(date);
+    d.setUTCHours(0, 0, 0, 0);
+    return d;
+};
+
+// Helper: Strict Overlap Check (existing.checkIn < newCheckOut && existing.checkOut > newCheckIn)
+// Considers all non-cancelled bookings for the room.
+const isRoomAvailable = async (roomId, checkIn, checkOut, excludeBookingId = null, session = null) => {
+    const filter = {
+        room: roomId,
+        status: { $ne: "cancelled" },
+        $or: [
+            { checkIn: { $lt: checkOut }, checkOut: { $gt: checkIn } }
+        ]
+    };
+    if (excludeBookingId) filter._id = { $ne: excludeBookingId };
+    const overlap = await Book.findOne(filter).session(session);
+    return !overlap;
+};
+
+// Strict request-body validation for booking create/update
+const validateBookingBody = (body, isUpdate = false) => {
+    const errors = [];
+    const { checkIn, checkOut, guests, roomId, userId, status, maxOccupancy } = body;
+
+    if (!isUpdate) {
+        if (!checkIn) errors.push("checkIn is required");
+        if (!checkOut) errors.push("checkOut is required");
+        if (!guests) errors.push("guests is required");
+        if (!roomId) errors.push("roomId is required");
+    }
+
+    if (checkIn && checkOut && new Date(checkOut) <= new Date(checkIn)) {
+        errors.push("checkOut must be after checkIn");
+    }
+    if (guests !== undefined && (isNaN(guests) || guests < 1)) {
+        errors.push("guests must be a positive number");
+    }
+    if (maxOccupancy !== undefined && (isNaN(maxOccupancy) || maxOccupancy < 1)) {
+        errors.push("maxOccupancy must be a positive number");
+    }
+    if (roomId !== undefined && !mongoose.Types.ObjectId.isValid(roomId)) {
+        errors.push("roomId must be a valid ObjectId");
+    }
+    if (userId !== undefined && !mongoose.Types.ObjectId.isValid(userId)) {
+        errors.push("userId must be a valid ObjectId");
+    }
+    if (status !== undefined && !["pending_payment", "booked", "checked-in", "checked-out", "cancelled", "failed", "expired"].includes(status)) {
+        errors.push("Invalid status");
+    }
+
+    return errors;
+};
+
+const getRoomAvailability = async (req, res) => {
+    try {
+        const { roomId } = req.params;
+        const bookings = await Book.find({
+            room: roomId,
+            status: { $in: ["booked", "checked-in", "pending_payment"] },
+            checkOut: { $gt: new Date() }
+        }).select("checkIn checkOut");
+        
+        res.status(200).json({ data: bookings });
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching availability" });
+    }
+};
 
 const createBooking = async (req, res) => {
+    const session = process.env.NODE_ENV === 'test' ? null : await mongoose.startSession();
     try {
-        const user = req.user;
-        const { checkIn, checkOut, guests } = req.body;
-        if (!checkIn || !checkOut || !guests) {
-            return res.status(400).json({ message: "All fields are required" });
-        }
-        if (guests <= 0 || guests > 3) {
-            return res.status(400).json({ message: "Guests must be at least 1" });
-        }
-        if (new Date(checkIn) >= new Date(checkOut)) {
-            return res.status(400).json({ message: "Check-out date must be after check-in date" });
-        }
-        if (new Date(checkIn) <= new Date()) {
-            return res.status(400).json({ message: "Check-in date must be in the future" });
+        const validationErrors = validateBookingBody(req.body);
+        if (validationErrors.length > 0) {
+            return res.status(400).json({ message: "Validation error", errors: validationErrors });
         }
 
-        const roomType = guests <= 1 ? "single" : guests == 2 ? "double" : guests == 3 ? "suite" : "deluxe";
+        const executeTransaction = async (session) => {
+            const requester = req.user;
+            let { checkIn, checkOut, guests, roomId, userId } = req.body;
 
-        // If admin provides roomId or userId (admin route may use different fields)
-        let roomQuery = { roomType: roomType, status: "available" };
-        if (req.body.roomId) roomQuery = { _id: mongoose.Types.ObjectId(req.body.roomId) };
+            // Admin-create flow: admins may book on behalf of another user via userId
+            let targetUserId = requester._id;
+            if (requester.role === "admin" && userId) {
+                targetUserId = userId;
+                const targetUser = await User.findById(userId).session(session);
+                if (!targetUser) throw new Error("Target user not found");
+            }
 
-        const availableRoom = await Room.findOne(roomQuery);
-        if (!availableRoom) {
-            return res.status(404).json({ message: "No available rooms of the selected type" });
+            const startDate = normalizeDate(checkIn);
+            const endDate = normalizeDate(checkOut);
+            const today = normalizeDate(new Date());
+
+            if (startDate < today) throw new Error("Check-in date cannot be in the past");
+            if (endDate <= startDate) throw new Error("Check-out must be after check-in");
+
+            const targetRoom = await Room.findById(roomId).session(session);
+            if (!targetRoom) throw new Error("Selected room not found");
+
+            const available = await isRoomAvailable(targetRoom._id, startDate, endDate, null, session);
+            if (!available) throw new Error("Room is already booked for these dates");
+
+            const nights = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+            const totalAmount = nights * targetRoom.price;
+
+            // Create booking in pending status
+            const newBooking = new Book({
+                user: targetUserId,
+                room: targetRoom._id,
+                checkIn: startDate,
+                checkOut: endDate,
+                maxOccupancy: guests,
+                nights,
+                totalAmount,
+                status: "pending_payment",
+                paymentStatus: "unpaid"
+            });
+
+            await newBooking.save({ session });
+
+            // Stripe Checkout Session
+        const checkoutSession = await stripe.checkout.sessions.create({
+                payment_method_types: ['card'],
+                line_items: [{
+                    price_data: {
+                        currency: 'usd',
+                        product_data: { name: `Room ${targetRoom.roomNumber} - ${targetRoom.roomType}` },
+                    unit_amount: targetRoom.price * 100,
+                    },
+                    quantity: nights,
+                }],
+                mode: 'payment',
+                success_url: `${process.env.CLIENT_URL}/booking-success?session_id={CHECKOUT_SESSION_ID}`,
+                cancel_url: `${process.env.CLIENT_URL}/rooms`,
+                client_reference_id: newBooking._id.toString(),
+                customer_email: requester.email,
+            });
+
+            newBooking.stripeSessionId = checkoutSession.id;
+            await newBooking.save({ session });
+        return { checkoutSession, booking: newBooking, bookingId: newBooking._id.toString() };
+        };
+
+        let result;
+        if (session) {
+            await session.withTransaction(async () => {
+                result = await executeTransaction(session);
+            });
+        } else {
+            result = await executeTransaction(null);
         }
 
-        const bookingUserId = req.body.userId ? req.body.userId : user?._id;
-        const newBooking = new Book({
-            user: bookingUserId,
-            room: availableRoom._id,
-            checkIn,
-            checkOut,
-            maxOccupancy: guests,
-            status: req.body.status || "booked"
-        });
-        await newBooking.save();
-
-        // Update room status to booked
-        availableRoom.status = "booked";
-        await availableRoom.save();
-
-        res.status(201).json({ message: "Booking created successfully", booking: newBooking });
+        res.status(201).json({ booking: result.booking, url: result.checkoutSession.url, bookingId: result.bookingId });
     } catch (error) {
-        console.log("error in book controller:", error);
-        res.status(500).json({ message: "Server error" });
+        res.status(400).json({ message: error.message || "Booking failed" });
+    } finally {
+        if (session) session.endSession();
     }
+};
+
+// Webhook Handler
+const handleStripeWebhook = async (req, res) => {
+    const sig = req.headers['stripe-signature'];
+    let event;
+
+    try {
+        event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+    } catch (err) {
+        return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+
+    if (event.type === 'checkout.session.completed') {
+        const session = event.data.object;
+        const bookingId = session.client_reference_id;
+
+        const booking = await Book.findById(bookingId).populate("user");
+        if (booking && booking.status === "pending_payment") {
+            booking.status = "booked";
+            booking.paymentStatus = "paid";
+            booking.paymentIntentId = session.payment_intent;
+            await booking.save();
+            
+            // Send Confirmation Email
+            await sendBookingEmail(booking, booking.user);
+        }
+    }
+
+    if (event.type === 'checkout.session.expired') {
+        const session = event.data.object;
+        await Book.findOneAndUpdate(
+            { stripeSessionId: session.id, status: "pending_payment" },
+            { status: "expired" }
+        );
+    }
+
+    res.json({ received: true });
 };
 
 const getBookings = async (req, res) => {
@@ -59,22 +211,29 @@ const getBookings = async (req, res) => {
         const limit = parseInt(req.query.limit) || 20;
         const skip = (page - 1) * limit;
         const filter = {};
+        
+        // IDOR Protection: Users see only their bookings unless admin
+        if (req.user.role !== "admin") {
+            filter.user = req.user._id;
+        } else if (req.query.userId) {
+            filter.user = req.query.userId;
+        }
+
         if (req.query.status) filter.status = req.query.status;
-        if (req.query.userId) filter.user = req.query.userId;
         if (req.query.q) {
             const q = req.query.q;
-            // search by room number or user email fallback
             const rooms = await Room.find({ roomNumber: { $regex: q, $options: "i" } }).select("_id");
             filter.$or = [{ room: { $in: rooms.map(r => r._id) } }];
         }
 
         const [total, docs] = await Promise.all([
             Book.countDocuments(filter),
-            Book.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate("user", "name email").populate("room", "roomNumber roomType price status")
+            Book.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit)
+                .populate("user", "name email")
+                .populate("room", "roomNumber roomType price status")
         ]);
         res.status(200).json({ total, data: docs, page, limit });
     } catch (error) {
-        console.error("getBookings error", error);
         res.status(500).json({ message: "Server error" });
     }
 };
@@ -82,10 +241,7 @@ const getBookings = async (req, res) => {
 const getBooking = async (req, res) => {
     try {
         const { id } = req.params;
-        if (!id) return res.status(400).json({ message: "id is required" });
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ message: "Invalid id" });
-        }
+        if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid ID" });
 
         const booking = await Book.findById(id)
             .populate("user", "name email role")
@@ -93,103 +249,137 @@ const getBooking = async (req, res) => {
 
         if (!booking) return res.status(404).json({ message: "Booking not found" });
 
-        // If your logic should allow users to fetch only their bookings:
-        // const requester = req.user;
-        // if (requester?.role !== "admin" && String(booking.user._id) !== String(requester._id)) {
-        //   return res.status(403).json({ message: "Forbidden" });
-        // }
+        // IDOR Protection
+        if (req.user.role !== "admin" && String(booking.user._id) !== String(req.user._id)) {
+            return res.status(403).json({ message: "Access denied" });
+        }
 
         return res.status(200).json({ data: booking });
     } catch (error) {
-        console.error("getBooking error", error);
         return res.status(500).json({ message: "Server error" });
     }
 };
 
 const updateBooking = async (req, res) => {
+    const session = process.env.NODE_ENV === 'test' ? null : await mongoose.startSession();
     try {
-        const { id } = req.params;
-        const payload = req.body;
-
-        const booking = await Book.findById(id);
-        if (!booking) return res.status(404).json({ message: "Booking not found" });
-
-        // if room change, update old room status and new room status
-        if (payload.roomId && String(payload.roomId) !== String(booking.room)) {
-            const newRoom = await Room.findById(payload.roomId);
-            if (!newRoom || newRoom.status !== "available") {
-                return res.status(400).json({ message: "Target room not available" });
-            }
-            const oldRoom = await Room.findById(booking.room);
-            if (oldRoom) { oldRoom.status = "available"; await oldRoom.save(); }
-            newRoom.status = "booked"; await newRoom.save();
-            booking.room = newRoom._id;
+        const validationErrors = validateBookingBody(req.body, true);
+        if (validationErrors.length > 0) {
+            return res.status(400).json({ message: "Validation error", errors: validationErrors });
         }
 
-        if (payload.status) booking.status = payload.status;
-        if (payload.checkIn) booking.checkIn = payload.checkIn;
-        if (payload.checkOut) booking.checkOut = payload.checkOut;
-        if (payload.maxOccupancy) booking.maxOccupancy = payload.maxOccupancy;
+        const executeUpdate = async (session) => {
+            const { id } = req.params;
+            const payload = req.body;
 
-        await booking.save();
-        res.status(200).json({ message: "Booking updated", booking });
+            const booking = await Book.findById(id).session(session);
+            if (!booking) throw new Error("Booking not found");
+
+            // IDOR Protection
+            if (req.user.role !== "admin" && String(booking.user) !== String(req.user._id)) {
+                throw new Error("Unauthorized to update this booking");
+            }
+
+            let checkIn = booking.checkIn;
+            let checkOut = booking.checkOut;
+            let roomId = booking.room;
+
+            if (payload.checkIn || payload.checkOut || payload.roomId) {
+                checkIn = payload.checkIn ? normalizeDate(payload.checkIn) : booking.checkIn;
+                checkOut = payload.checkOut ? normalizeDate(payload.checkOut) : booking.checkOut;
+                roomId = payload.roomId || booking.room;
+
+                if (checkIn >= checkOut) throw new Error("Check-out must be after check-in");
+
+                const available = await isRoomAvailable(roomId, checkIn, checkOut, id, session);
+                if (!available) throw new Error("Room is not available for new selected dates");
+
+                booking.checkIn = checkIn;
+                booking.checkOut = checkOut;
+                booking.room = roomId;
+            }
+
+            if (payload.status) booking.status = payload.status;
+            if (payload.maxOccupancy) booking.maxOccupancy = payload.maxOccupancy;
+
+            // Recompute nights/totalPrice when dates or room changed
+            if (payload.checkIn || payload.checkOut || payload.roomId) {
+                const targetRoom = await Room.findById(roomId).session(session);
+                if (!targetRoom) throw new Error("Selected room not found");
+                booking.nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+                booking.totalAmount = booking.nights * targetRoom.price;
+            }
+
+            await booking.save({ session });
+        };
+
+        if (session) {
+            await session.withTransaction(async () => {
+                await executeUpdate(session);
+            });
+        } else {
+            await executeUpdate(null);
+        }
+
+        res.status(200).json({ message: "Booking updated" });
     } catch (error) {
-        console.error("updateBooking error", error);
-        res.status(500).json({ message: "Server error" });
+        res.status(400).json({ message: error.message });
+    } finally {
+        if (session) session.endSession();
     }
 };
 
 const cancelBooking = async (req, res) => {
+    const session = await mongoose.startSession();
     try {
-        const { id } = req.params;
-        const requester = req.user;
-        if (!id) return res.status(400).json({ message: "id is required" });
+        await session.withTransaction(async () => {
+            const { id } = req.params;
+            const booking = await Book.findById(id).session(session);
+            if (!booking) throw new Error("Booking not found");
 
-        const booking = await Book.findById(id);
-        if (!booking) return res.status(404).json({ message: "Booking not found" });
-
-        // allow owner or admin to cancel
-        if (!(requester && (requester.role === "admin" || String(requester._id) === String(booking.user)))) {
-            return res.status(403).json({ message: "Forbidden" });
-        }
-
-        if (booking.status === "cancelled") {
-            return res.status(200).json({ message: "Booking already cancelled", booking });
-        }
-
-        booking.status = "cancelled";
-        await booking.save();
-
-        // free up room if exists
-        if (booking.room) {
-            const room = await Room.findById(booking.room);
-            if (room) {
-                room.status = "available";
-                await room.save();
+            // IDOR Protection: Owner or Admin only
+            if (req.user.role !== "admin" && String(req.user._id) !== String(booking.user)) {
+                throw new Error("Access denied");
             }
-        }
 
-        return res.status(200).json({ message: "Booking cancelled", booking });
+            if (booking.status === "cancelled") return;
+
+            booking.status = "cancelled";
+            await booking.save({ session });
+
+            // Free up room if booking was currently active
+            const room = await Room.findById(booking.room).session(session);
+            if (room && room.status === "booked") {
+                room.status = "available";
+                await room.save({ session });
+            }
+        });
+        res.status(200).json({ message: "Booking cancelled" });
     } catch (error) {
-        console.error("cancelBooking error", error);
-        res.status(500).json({ message: "Server error" });
+        res.status(400).json({ message: error.message });
+    } finally {
+        session.endSession();
     }
 };
 
-// keep admin delete (hard delete)
 const deleteBooking = async (req, res) => {
     try {
         const { id } = req.params;
+        // Hard delete restricted to admins
+        if (req.user.role !== "admin") return res.status(403).json({ message: "Admins only" });
+
         const booking = await Book.findById(id);
         if (!booking) return res.status(404).json({ message: "Booking not found" });
 
         const room = await Room.findById(booking.room);
-        if (room) { room.status = "available"; await room.save(); }
-        await booking.remove();
+        if (room && room.status === "booked") {
+            room.status = "available";
+            await room.save();
+        }
+        await Book.deleteOne({ _id: id });
 
         res.status(200).json({ message: "Booking deleted" });
     } catch (error) {
-        console.error("deleteBooking error", error);
         res.status(500).json({ message: "Server error" });
     }
 };
@@ -197,35 +387,20 @@ const deleteBooking = async (req, res) => {
 const getBookingsByRoom = async (req, res) => {
     try {
         const { roomId } = req.params;
-        if (!roomId) return res.status(400).json({ message: "roomId is required" });
-
-        // validate ObjectId
-        if (!mongoose.Types.ObjectId.isValid(roomId)) {
-            return res.status(400).json({ message: "Invalid roomId" });
-        }
-
-        // optional query params
+        if (req.user.role !== "admin") return res.status(403).json({ message: "Access denied" });
+        
         const page = Math.max(1, parseInt(req.query.page) || 1);
-        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
+        const limit = Math.min(100, parseInt(req.query.limit) || 20);
         const skip = (page - 1) * limit;
 
-        const filter = { room: roomId };
-        if (req.query.status) filter.status = req.query.status;
-
         const [total, docs] = await Promise.all([
-            Book.countDocuments(filter),
-            Book.find(filter,)
-                .sort({ createdAt: -1 })
-                .skip(skip)
-                .limit(limit)
-                .populate("room", "roomNumber roomType price status")
+            Book.countDocuments({ room: roomId }),
+            Book.find({ room: roomId }).sort({ createdAt: -1 }).skip(skip).limit(limit)
                 .populate("user", "name email")
         ]);
-        console.log(docs)
 
-        return res.status(200).json({ total, page, limit, data: docs });
+        return res.status(200).json({ total, data: docs });
     } catch (error) {
-        console.error("getBookingsByRoom error", error);
         return res.status(500).json({ message: "Server error" });
     }
 };
@@ -233,56 +408,42 @@ const getBookingsByRoom = async (req, res) => {
 const getBookingsByUser = async (req, res) => {
     try {
         const { userId } = req.params;
-        if (!userId) return res.status(400).json({ message: "userId is required" });
-        if (!mongoose.Types.ObjectId.isValid(userId)) {
-            return res.status(400).json({ message: "Invalid userId" });
+        // IDOR Protection: User can see only their own, unless admin
+        if (req.user.role !== "admin" && String(req.user._id) !== String(userId)) {
+            return res.status(403).json({ message: "Access denied" });
         }
 
         const page = Math.max(1, parseInt(req.query.page) || 1);
-        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 50));
+        const limit = Math.min(100, parseInt(req.query.limit) || 50);
         const skip = (page - 1) * limit;
 
-        const filter = { user: userId };
-        if (req.query.status) filter.status = req.query.status;
-
         const [total, docs] = await Promise.all([
-            Book.countDocuments(filter),
-            Book.find(filter)
-                .sort({ createdAt: -1 })
-                .skip(skip)
-                .limit(limit)
-                .populate("user", "name email")
+            Book.countDocuments({ user: userId }),
+            Book.find({ user: userId }).sort({ createdAt: -1 }).skip(skip).limit(limit)
                 .populate("room", "roomNumber roomType price status")
         ]);
 
-        return res.status(200).json({ total, page, limit, data: docs });
+        return res.status(200).json({ total, data: docs });
     } catch (error) {
-        console.error("getBookingsByUser error", error);
         return res.status(500).json({ message: "Server error" });
     }
 };
 
 const getMyBookings = async (req, res) => {
     try {
-        const userId = req.user.id;
-        if (!userId) return res.status(400).json({ message: "User not found" });
-
+        const userId = req.user._id;
         const page = Math.max(1, parseInt(req.query.page) || 1);
-        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 50));
+        const limit = Math.min(100, parseInt(req.query.limit) || 50);
         const skip = (page - 1) * limit;
 
         const [total, docs] = await Promise.all([
             Book.countDocuments({ user: userId }),
-            Book.find({ user: userId })
-                .sort({ createdAt: -1 })
-                .skip(skip)
-                .limit(limit)
+            Book.find({ user: userId }).sort({ createdAt: -1 }).skip(skip).limit(limit)
                 .populate("room", "roomNumber roomType price status")
         ]);
 
-        return res.status(200).json({ total, page, limit, data: docs });
+        return res.status(200).json({ total, data: docs });
     } catch (error) {
-        console.error("getMyBookings error", error);
         return res.status(500).json({ message: "Server error" });
     }
 };
@@ -296,5 +457,7 @@ module.exports = {
     deleteBooking,
     getBookingsByRoom,
     getBookingsByUser,
-    getMyBookings
+    getMyBookings,
+    getRoomAvailability,
+    handleStripeWebhook
 };
