@@ -66,6 +66,7 @@ const getRoom = async (req, res) => {
     const room = await Room.findOne({ roomNumber }, [
       "roomNumber",
       "price",
+      "maxOccupancy",
       "amenities",
       "roomType",
       "status",
@@ -121,6 +122,7 @@ const getRoomById = async (req, res) => {
     const room = await Room.findById(id, [
       "roomNumber",
       "price",
+      "maxOccupancy",
       "amenities",
       "roomType",
       "status",

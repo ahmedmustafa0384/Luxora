@@ -10,6 +10,7 @@ export default function Book() {
   const [searchParams] = useSearchParams();
 
   const [form, setForm] = useState({
+    roomId: searchParams.get("roomId") || "",
     checkIn: searchParams.get("checkIn") || "",
     checkOut: searchParams.get("checkOut") || "",
     guests: Number(searchParams.get("guests")) || 1,
@@ -58,6 +59,7 @@ export default function Book() {
 
     try {
       const res = await bookApi.createBooking({
+        roomId: form.roomId || undefined,
         checkIn: form.checkIn,
         checkOut: form.checkOut,
         guests: form.guests,
@@ -204,6 +206,14 @@ export default function Book() {
                 <div>
                   <strong>Guests:</strong>{" "}
                   {booking.maxOccupancy ?? booking.guests ?? form.guests}
+                </div>
+                <div>
+                  <strong>Nights:</strong>{" "}
+                  {booking.nights ?? "—"}
+                </div>
+                <div>
+                  <strong>Total:</strong>{" "}
+                  ${booking.totalAmount ?? booking.totalPrice ?? "—"}
                 </div>
                 <div>
                   <strong>Check-in:</strong>{" "}

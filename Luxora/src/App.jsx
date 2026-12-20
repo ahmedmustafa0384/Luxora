@@ -14,6 +14,7 @@ import Login from "./pages/Auth/Login.jsx";
 import Register from "./pages/Auth/Register.jsx";
 import User from "./pages/User.jsx";
 import Book from "./pages/Book.jsx";
+import BookingSuccess from "./pages/BookingSuccess.jsx";
 import NotFound from "./pages/NotFound/NotFound.jsx";
 
 // Dashboard
@@ -44,9 +45,11 @@ const router = createBrowserRouter([
       { path: "/about", element: <About /> },
       { path: "/contact", element: <Contact /> },
       { path: "/rooms", element: <Rooms /> },
+      { path: "/room/:roomNumber", element: <RoomsDetails /> },
       { path: "/Services", element: <Services /> },
       { path: "/roomsDetails", element: <RoomsDetails /> },
       { path: "/book", element: <Book /> },
+      { path: "/booking-success", element: <BookingSuccess /> },
       { path: "/login", element: <Login /> },
       { path: "/register", element: <Register /> },
       { path: "/user/me", element: <User /> },

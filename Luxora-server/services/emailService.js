@@ -1,13 +1,16 @@
 const nodemailer = require('nodemailer');
 
+const isDevOrTest = process.env.NODE_ENV !== 'production';
+
 const sendBookingEmail = async (booking, user, type = 'confirmation') => {
-    // Logic for Nodemailer / SendGrid / Resend
-    // Fallback to logging if no credentials provided
-    const { STRIPE_SECRET_KEY, EMAIL_USER, EMAIL_PASS } = process.env;
+    // Graceful degradation: never crash the server when SMTP credentials are missing.
+    const { EMAIL_USER, EMAIL_PASS } = process.env;
 
     if (!EMAIL_USER || !EMAIL_PASS) {
-        console.log(`[Email Service Simulation] Sending ${type} to ${user.email}`);
-        console.log(`Booking ID: ${booking._id}, Amount: ${booking.totalAmount}`);
+        if (isDevOrTest) {
+            console.log(`[Email Service Simulation] Sending ${type} to ${user.email}`);
+            console.log(`Booking ID: ${booking._id}, Amount: ${booking.totalAmount}`);
+        }
         return;
     }
 
@@ -37,7 +40,11 @@ const sendBookingEmail = async (booking, user, type = 'confirmation') => {
     try {
         await transporter.sendMail(mailOptions);
     } catch (error) {
-        console.error("Email sending failed:", error);
+        if (isDevOrTest) {
+            console.error("Email sending failed:", error.message);
+        } else {
+            console.error("Email sending failed:", error);
+        }
     }
 };
 

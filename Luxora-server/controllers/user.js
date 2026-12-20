@@ -134,12 +134,14 @@ const updateCorrentUser = async (req, res) => {
     const user = req.user;
     const { name, password } = req.body;
 
-    const updateData = { name };
+    const updateData = {};
+    if (name !== undefined) updateData.name = name;
     if (password) {
       updateData.password = await bcrypt.hash(password, 10);
     }
 
     const update = await User.findByIdAndUpdate(user.id, updateData, { new: true });
+    if (!update) return res.status(404).json({ message: "User not found" });
     const data = {
       user: {
         name: update.name,

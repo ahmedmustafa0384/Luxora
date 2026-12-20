@@ -12,6 +12,7 @@ const {
     getBookingsByUser,
     getMyBookings,
     handleStripeWebhook,
+    handleStripeSession,
 } = require("../controllers/booking");
 const { isAuth, authorize } = require("../middlewares/auth");
 
@@ -28,6 +29,7 @@ router.get("/", isAuth, authorize("admin"), getBookings);
 router.put("/:id", isAuth, authorize("admin"), updateBooking);
 router.delete("/:id", isAuth, authorize("admin"), deleteBooking);
 router.put("/:id/cancel", isAuth, cancelBooking);
+router.get("/stripe/session/:sessionId", isAuth, handleStripeSession);
 router.get("/room/:roomId", isAuth, authorize("admin"), getBookingsByRoom);
 router.get("/user/:userId", isAuth, authorize("admin"), getBookingsByUser);
 

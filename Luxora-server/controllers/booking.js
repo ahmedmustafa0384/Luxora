@@ -192,8 +192,11 @@ const createBooking = async (req, res) => {
     }
 };
 
-// Webhook Handler
+// Webhook Handler with strict signature verification & lazy Stripe check
 const handleStripeWebhook = async (req, res) => {
+    if (!stripe) {
+        return res.status(400).json({ message: "Stripe not configured" });
+    }
     const sig = req.headers['stripe-signature'];
     let event;
 
@@ -504,6 +507,20 @@ const getMyBookings = async (req, res) => {
     }
 };
 
+// Fetch a Stripe checkout session by ID (lazy Stripe client; returns null if not configured)
+const handleStripeSession = async (req, res) => {
+        try {
+            const { sessionId } = req.params;
+            if (!stripe) {
+                return res.status(200).json({ session: null, message: "Stripe not configured" });
+            }
+            const session = await stripe.checkout.sessions.retrieve(sessionId);
+            return res.status(200).json({ session });
+        } catch (error) {
+            return res.status(500).json({ message: "Server error" });
+        }
+};
+
 module.exports = {
     createBooking,
     getBookings,
@@ -515,5 +532,6 @@ module.exports = {
     getBookingsByUser,
     getMyBookings,
     getRoomAvailability,
-    handleStripeWebhook
+    handleStripeWebhook,
+    handleStripeSession,
 };

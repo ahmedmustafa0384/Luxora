@@ -56,6 +56,24 @@ export default function UserDashboard() {
     return dt.toLocaleString();
   }
 
+  function statusBadge(status, paymentStatus) {
+    const config = {
+      pending_payment: { label: "Pending Payment", color: "text-yellow-700 bg-yellow-100 dark:bg-yellow-900/30" },
+      booked: { label: "Booked", color: "text-green-700 bg-green-100 dark:bg-green-900/30" },
+      "checked-in": { label: "Checked In", color: "text-blue-700 bg-blue-100 dark:bg-blue-900/30" },
+      "checked-out": { label: "Checked Out", color: "text-gray-700 bg-gray-100 dark:bg-gray-900/30" },
+      cancelled: { label: "Cancelled", color: "text-red-700 bg-red-100 dark:bg-red-900/30" },
+      expired: { label: "Expired", color: "text-orange-700 bg-orange-100 dark:bg-orange-900/30" },
+      failed: { label: "Payment Failed", color: "text-red-700 bg-red-100 dark:bg-red-900/30" },
+    };
+    const c = config[status] || { label: status || "—", color: "text-gray-600 bg-gray-100 dark:bg-gray-800" };
+    return (
+      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${c.color}`}>
+        {c.label}
+      </span>
+    );
+  }
+
   async function cancelBooking(booking) {
     if (!confirm(`Cancel booking ${booking._id || booking.id}?`)) return;
     try {
@@ -245,6 +263,7 @@ export default function UserDashboard() {
                     <th className="p-2">Check-out</th>
                     <th className="p-2">Price</th>
                     <th className="p-2">Status</th>
+                    <th className="p-2">Payment</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -264,11 +283,11 @@ export default function UserDashboard() {
                         {formatDate(b.checkOut || b.endDate)}
                       </td>
                       <td className="p-2">${b.totalAmount ?? "—"}</td>
-                      <td className="p-2">{b.status || "—"}</td>
+                      <td className="p-2">{statusBadge(b.status, b.paymentStatus)}</td>
+                      <td className="p-2">{statusBadge(b.paymentStatus, b.status)}</td>
                       <td className="p-2 text-right">
                      
-                        {(b.status === "confirmed" ||
-                          b.status === "pending") && (
+                        {(b.status === "pending_payment" || b.status === "booked") && (
                           <button
                             onClick={() => cancelBooking(b)}
                             className="px-2 py-1 bg-red-600 text-white rounded text-sm"

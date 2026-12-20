@@ -82,7 +82,8 @@ const bookApi = {
   getBooking(id) { return api.get(`/book/${id}`); },                   // GET /api/book/:id
   updateBooking(id, payload) { return api.put(`/book/${id}`, payload); },
   cancelBooking(id) { return api.put(`/book/${id}/cancel`); },
-  deleteBooking(id) { return api.delete(`/book/${id}`); }
+  deleteBooking(id) { return api.delete(`/book/${id}`); },
+  getStripeSession(sessionId) { return api.get(`/book/stripe/session/${sessionId}`); },
 };
 
 api.authApi = authApi;

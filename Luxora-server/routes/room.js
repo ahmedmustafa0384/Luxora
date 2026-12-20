@@ -5,8 +5,8 @@ const { isAuth, authorize } = require("../middlewares/auth");
 
 // Use clearer standard routes
 router.post("/create", isAuth, authorize("admin"), createRoom);      // POST /api/room/create
-router.get("/", isAuth, authorize("admin"), getRooms);               // GET  /api/room?page=1&limit=10
-router.get("/:roomNumber", getRoom);              // GET  /api/room/:roomNumber
+router.get("/", getRooms);               // GET  /api/room?page=1&limit=10 (public)
+router.get("/:roomNumber", getRoom);              // GET  /api/room/:roomNumber (public)
 router.put("/:id", isAuth, authorize("admin"), updateRoom);          // PUT  /api/room/:id
 
 // Admin: fetch room by id

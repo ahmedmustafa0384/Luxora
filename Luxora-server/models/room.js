@@ -33,6 +33,11 @@ const roomSchema = new mongoose.Schema(
       enum: ["single", "double", "suite", "deluxe"],
       required: true,
     },
+    maxOccupancy: {
+      type: Number,
+      default: 2,
+      min: 1,
+    },
     status: {
       type: String,
       enum: ["available", "booked", "maintenance"],

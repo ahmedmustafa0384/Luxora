@@ -10,14 +10,19 @@ import { FaSwimmingPool } from "react-icons/fa";
 import { CgGym } from "react-icons/cg";
 import { MdOutlineSecurity } from "react-icons/md";
 import { FaPersonRunning } from "react-icons/fa6";
-import { Link } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import { roomsApi } from "../../api/api";
 
 const images = [roomImg, roomImg2, roomImg3, roomImg4, roomImg5];
 
 export default function RoomsDetails() {
+  const { roomNumber } = useParams();
+  const navigate = useNavigate();
   const [heroImg, setHeroImg] = useState(images[0]);
   const [thumbs, setThumbs] = useState(images);
   const [currentIdx, setCurrentIdx] = useState(0);
+  const [room, setRoom] = useState(null);
+  const [loading, setLoading] = useState(true);
   const printableRef = useRef();
 
   useEffect(() => {
@@ -34,6 +39,33 @@ export default function RoomsDetails() {
     setHeroImg(images[idx]);
     setCurrentIdx(idx);
   }
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await roomsApi.getRoom(roomNumber);
+        const data = res?.data?.data ?? res?.data ?? null;
+        if (!cancelled) setRoom(data);
+      } catch (err) {
+        if (!cancelled) setRoom(null);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [roomNumber]);
+
+  const checkIn = new URLSearchParams(window.location.search).get("checkIn") || "";
+  const checkOut = new URLSearchParams(window.location.search).get("checkOut") || "";
+  const guests = new URLSearchParams(window.location.search).get("guests") || "";
+
+  const roomData = room || {
+    name: "Deluxe Sea View Room",
+    price: 175,
+    maxOccupancy: 2,
+    amenities: [],
+  };
 
 
   return (
@@ -53,7 +85,7 @@ export default function RoomsDetails() {
             </div>
 
             <div className="p-6">
-              <h1 className="text-3xl font-bold text-coffee">Deluxe Sea View Room</h1>
+              <h1 className="text-3xl font-bold text-coffee">{roomData.name}</h1>
               <p className="text-gray-600 mt-3 leading-relaxed">
                 Spacious room with sea view, modern furnishings, private bathroom and free Wi‑Fi. Ideal for couples and business travelers.
               </p>
@@ -69,7 +101,7 @@ export default function RoomsDetails() {
                 </div>
                 <div className="p-4 border rounded">
                   <div className="text-sm text-gray-500">Max occupancy</div>
-                  <div className="text-xl font-semibold">2 Guests</div>
+                  <div className="text-xl font-semibold">{roomData.maxOccupancy ?? 2} Guests</div>
                 </div>
               </div>
 
@@ -104,11 +136,16 @@ export default function RoomsDetails() {
               <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="text-sm text-gray-700">
                   <div><strong>Price</strong></div>
-                  <div className="text-2xl font-bold">$175 <span className="text-sm text-gray-500">/ night</span></div>
+                  <div className="text-2xl font-bold">${roomData.price ?? "—"} <span className="text-sm text-gray-500">/ night</span></div>
                 </div>
 
                 <div className="flex gap-3">
-                  <Link to="/book" className="px-4 py-2 bg-coffee text-white rounded">Book now</Link>
+                  <Link
+                    to={`/book?roomId=${room?._id || ""}&checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}&guests=${encodeURIComponent(guests || roomData.maxOccupancy || 2)}`}
+                    className="px-4 py-2 bg-coffee text-white rounded"
+                  >
+                    Book now
+                  </Link>
                 </div>
               </div>
             </div>
@@ -138,7 +175,12 @@ export default function RoomsDetails() {
                 <option value="3">3 — Suite</option>
               </select>
               <div className="flex gap-2 mt-3">
-                <Link to="/book" className="px-3 py-2 bg-coffee text-white rounded">Check & Book</Link>
+                <Link
+                  to={`/book?roomId=${room?._id || ""}&checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}&guests=${encodeURIComponent(guests || roomData.maxOccupancy || 2)}`}
+                  className="px-3 py-2 bg-coffee text-white rounded"
+                >
+                  Check & Book
+                </Link>
                 <Link to="/contact" className="px-3 py-2 border rounded">Contact</Link>
               </div>
             </form>

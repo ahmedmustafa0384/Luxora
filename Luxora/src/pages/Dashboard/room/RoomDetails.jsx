@@ -32,7 +32,6 @@ export default function RoomDetailsAdmin() {
         api.get(`/room/id/${id}`),
         api.get(`/book/room/${id}`),
       ]);
-      console.log(bRes);
       setRoom(rRes?.data?.room ?? null);
       setBookings(bRes?.data?.data ?? []);
     } catch (e) {

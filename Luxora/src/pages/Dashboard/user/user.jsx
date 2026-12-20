@@ -34,8 +34,7 @@ export default function UserDetails() {
       setUserData(u);
       let bRes;
       try {
-        bRes = await api.get("/book", { params: { userId: id } });
-        console.log("bookings by user", bRes);
+        bRes = await api.get("/book", { params: { userId: id } }).catch(() => null);
       } catch (e) {
         bRes = null;
       }

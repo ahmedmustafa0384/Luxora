@@ -29,12 +29,14 @@ const limiter = rateLimit({
 });
 app.use("/api/", limiter);
 
-// Auth Rate Limiting (Brute-force protection)
-const authLimiter = rateLimit({
-    windowMs: 60 * 60 * 1000, // 1 hour
-    max: 100, // Limit each IP to 100 attempts per hour
-    message: { message: "Too many authentication attempts, please try again after an hour." }
-});
+// Auth Rate Limiting (Brute-force protection, bypassed in test environment)
+const authLimiter = process.env.NODE_ENV === 'test'
+    ? (req, res, next) => next()
+    : rateLimit({
+        windowMs: 60 * 60 * 1000, // 1 hour
+        max: 100, // Limit each IP to 100 attempts per hour
+        message: { message: "Too many authentication attempts, please try again after an hour." }
+    });
 
 // Middleware
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
