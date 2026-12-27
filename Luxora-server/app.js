@@ -68,7 +68,7 @@ app.use(express.json({ limit: "10kb" })); // Limit payload size to 10kb
 // Database connection
 if (process.env.NODE_ENV !== 'test') {
     mongoose
-        .connect(process.env.MONGO_URI)
+        .connect(process.env.MONGODB_URI)
         .then(() => console.log("✅ MongoDB connected"))
         .catch((err) => {
             console.error("❌ MongoDB error:", err.message);

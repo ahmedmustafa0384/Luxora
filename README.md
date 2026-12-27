@@ -48,13 +48,13 @@ npm start              # or npm run dev with nodemon
 | `PORT` | Server port | `3000` |
 | `NODE_ENV` | `development` or `production` | `development` |
 | `CLIENT_URL` | Frontend origin for CORS | `http://localhost:5173` |
-| `MONGO_URI` | MongoDB connection string | `mongodb://localhost:27017/luxora` |
+| `MONGODB_URI` | MongoDB connection string | `mongodb://localhost:27017/luxora` |
 | `JWT_SECRET` | Secret for signing JWTs | `replace-with-a-strong-random-secret` |
 | `JWT_EXPIRES_IN` | Token expiry | `10d` |
 | `STRIPE_SECRET_KEY` | Stripe secret key (optional) | `sk_test_...` |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook secret (optional) | `whsec_...` |
 
-The server validates `MONGO_URI` and `JWT_SECRET` on startup and exits if
+The server validates `MONGODB_URI` and `JWT_SECRET` on startup and exits if
 either is missing.
 
 ## Frontend setup
