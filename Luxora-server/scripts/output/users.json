@@ -1,0 +1,377 @@
+[
+  {
+    "_id": {
+      "$oid": "000000000000000000000001"
+    },
+    "name": "Amira Mansour",
+    "email": "amira.mansour1@test.org",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "admin",
+    "createdAt": {
+      "$date": "2025-12-03T15:29:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-01-03T14:21:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000002"
+    },
+    "name": "Mariam Said",
+    "email": "mariam.said2@test.org",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "guest",
+    "createdAt": {
+      "$date": "2025-08-07T09:03:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-27T16:31:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000003"
+    },
+    "name": "Dina Wahba",
+    "email": "dina.wahba3@demo.net",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "manager",
+    "createdAt": {
+      "$date": "2025-07-21T08:11:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-12-08T12:53:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000004"
+    },
+    "name": "Mona Bakr",
+    "email": "mona.bakr4@example.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "manager",
+    "createdAt": {
+      "$date": "2025-02-26T13:32:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-24T14:05:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000005"
+    },
+    "name": "Fatima Zahra",
+    "email": "fatima.zahra5@test.org",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "admin",
+    "createdAt": {
+      "$date": "2025-03-10T17:58:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-15T13:31:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000006"
+    },
+    "name": "Rami Ali",
+    "email": "rami.ali6@mail.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "manager",
+    "createdAt": {
+      "$date": "2025-09-24T13:29:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-11-05T13:01:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000007"
+    },
+    "name": "Tarek Ibrahim",
+    "email": "tarek.ibrahim7@luxora.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "admin",
+    "createdAt": {
+      "$date": "2025-12-04T18:34:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-11-05T10:59:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000008"
+    },
+    "name": "Rami Khalil",
+    "email": "rami.khalil8@mail.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "admin",
+    "createdAt": {
+      "$date": "2025-01-24T15:29:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-16T08:46:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000009"
+    },
+    "name": "Khalid Salem",
+    "email": "khalid.salem9@luxora.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "receptionist",
+    "createdAt": {
+      "$date": "2025-04-22T11:50:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-11-12T11:38:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000010"
+    },
+    "name": "Rania Jaber",
+    "email": "rania.jaber10@mail.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "admin",
+    "createdAt": {
+      "$date": "2025-04-07T11:43:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-11-26T11:41:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000011"
+    },
+    "name": "Fatima Khalil",
+    "email": "fatima.khalil11@demo.net",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "admin",
+    "createdAt": {
+      "$date": "2025-05-19T14:39:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-19T16:31:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000012"
+    },
+    "name": "Nour Zaki",
+    "email": "nour.zaki12@demo.net",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "manager",
+    "createdAt": {
+      "$date": "2025-06-28T16:44:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-07-06T13:04:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000013"
+    },
+    "name": "Omar Farouk",
+    "email": "omar.farouk13@example.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "manager",
+    "createdAt": {
+      "$date": "2025-11-04T15:54:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-07-22T13:07:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000014"
+    },
+    "name": "Tarek Wahba",
+    "email": "tarek.wahba14@luxora.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "receptionist",
+    "createdAt": {
+      "$date": "2025-06-10T15:03:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-11-02T17:03:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000015"
+    },
+    "name": "Hana Khalil",
+    "email": "hana.khalil15@demo.net",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "receptionist",
+    "createdAt": {
+      "$date": "2025-03-20T13:23:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-21T16:24:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000016"
+    },
+    "name": "Ahmed Ibrahim",
+    "email": "ahmed.ibrahim16@example.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "manager",
+    "createdAt": {
+      "$date": "2025-05-25T17:54:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-11-24T18:27:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000017"
+    },
+    "name": "Ahmed Mansour",
+    "email": "ahmed.mansour17@luxora.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "receptionist",
+    "createdAt": {
+      "$date": "2025-01-02T16:26:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-10-07T18:42:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000018"
+    },
+    "name": "Fatima Shaker",
+    "email": "fatima.shaker18@mail.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "manager",
+    "createdAt": {
+      "$date": "2025-09-27T16:31:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-28T09:54:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000019"
+    },
+    "name": "Rami Nassar",
+    "email": "rami.nassar19@test.org",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "guest",
+    "createdAt": {
+      "$date": "2025-10-20T15:21:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-13T14:19:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000020"
+    },
+    "name": "Adel Ghanem",
+    "email": "adel.ghanem20@mail.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "manager",
+    "createdAt": {
+      "$date": "2025-03-01T14:48:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-09-27T08:31:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000021"
+    },
+    "name": "Nour Haddad",
+    "email": "nour.haddad21@demo.net",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "guest",
+    "createdAt": {
+      "$date": "2025-01-16T09:10:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-17T08:40:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000022"
+    },
+    "name": "Rania Tawfik",
+    "email": "rania.tawfik22@test.org",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "guest",
+    "createdAt": {
+      "$date": "2025-06-16T15:39:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-07-27T08:10:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000023"
+    },
+    "name": "Hassan Said",
+    "email": "hassan.said23@luxora.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "admin",
+    "createdAt": {
+      "$date": "2025-10-04T14:55:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-13T10:09:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000024"
+    },
+    "name": "Karim Mansour",
+    "email": "karim.mansour24@test.org",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "admin",
+    "createdAt": {
+      "$date": "2025-08-16T12:10:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-05-13T11:56:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000025"
+    },
+    "name": "Rania Nour",
+    "email": "rania.nour25@mail.com",
+    "password": "$2a$10$hashedpasswordplaceholder",
+    "role": "manager",
+    "createdAt": {
+      "$date": "2025-07-18T12:45:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-22T14:36:00.000Z"
+    }
+  }
+]

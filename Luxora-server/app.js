@@ -3,7 +3,7 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 
 const app = express();
 dotenv.config();
@@ -17,6 +17,9 @@ if (missing.length > 0) {
 }
 
 const isProduction = process.env.NODE_ENV === "production";
+
+// Set trust proxy before rate limit middlewares
+app.set("trust proxy", 1);
 
 // Security Middleware
 app.use(helmet());
@@ -39,15 +42,21 @@ const authLimiter = process.env.NODE_ENV === 'test'
     });
 
 // Middleware
-const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+const CLIENT_URL = (process.env.CLIENT_URL || "http://localhost:5173").trim().replace(/\/$/, "");
+const ALLOWED_ORIGINS = [
+    CLIENT_URL,
+    (process.env.CLIENT_URL_PROD || "https://luxora-hotal.vercel.app").trim().replace(/\/$/, ""),
+    (process.env.CLIENT_URL_VERCEL || "https://luxora-server.vercel.app").trim().replace(/\/$/, "")
+].filter(Boolean);
+
 app.use(cors({
     origin: (origin, callback) => {
         // Allow requests with no origin (like mobile apps or curl requests)
         if (!origin) return callback(null, true);
-        if (origin === CLIENT_URL) {
+        if (ALLOWED_ORIGINS.includes(origin)) {
             callback(null, true);
         } else {
-            callback(new Error("Not allowed by CORS"));
+            callback(null, false);
         }
     },
     credentials: true,
@@ -63,7 +72,14 @@ if (process.env.NODE_ENV !== 'test') {
         .then(() => console.log("✅ MongoDB connected"))
         .catch((err) => {
             console.error("❌ MongoDB error:", err.message);
-            process.exit(1);
+            // Don't process.exit(1) in test/env where cold start is critical;
+            // let the error propagate to the centralized handler instead
+            if (isProduction) {
+                process.exit(1);
+            } else {
+                // In dev/test, just log and continue - the error handler will respond
+                console.warn("⚠️ MongoDB connection failed but continuing without DB (dev mode only)");
+            }
         });
 }
 

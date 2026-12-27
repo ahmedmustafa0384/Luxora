@@ -1,0 +1,752 @@
+[
+  {
+    "_id": {
+      "$oid": "000000000000000000000201"
+    },
+    "user": {
+      "$oid": "000000000000000000000007"
+    },
+    "room": {
+      "$oid": "000000000000000000000108"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-01-24T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-01-25T12:00:00.000Z"
+    },
+    "status": "booked",
+    "paymentStatus": "unpaid",
+    "totalAmount": 498,
+    "nights": 1,
+    "stripeSessionId": "cs_test_1_000001",
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-05-19T13:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-06T08:53:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000202"
+    },
+    "user": {
+      "$oid": "000000000000000000000004"
+    },
+    "room": {
+      "$oid": "000000000000000000000122"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-01-27T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-01-29T12:00:00.000Z"
+    },
+    "status": "booked",
+    "paymentStatus": "unpaid",
+    "totalAmount": 366,
+    "nights": 2,
+    "stripeSessionId": "cs_test_2_000002",
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-04-09T10:17:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-10T16:08:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000203"
+    },
+    "user": {
+      "$oid": "000000000000000000000002"
+    },
+    "room": {
+      "$oid": "000000000000000000000110"
+    },
+    "maxOccupancy": 4,
+    "checkIn": {
+      "$date": "2027-01-19T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-01-22T12:00:00.000Z"
+    },
+    "status": "booked",
+    "paymentStatus": "unpaid",
+    "totalAmount": 1425,
+    "nights": 3,
+    "stripeSessionId": "cs_test_3_000003",
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-02-12T12:37:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-20T17:23:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000204"
+    },
+    "user": {
+      "$oid": "000000000000000000000004"
+    },
+    "room": {
+      "$oid": "000000000000000000000112"
+    },
+    "maxOccupancy": 3,
+    "checkIn": {
+      "$date": "2027-01-16T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-01-21T12:00:00.000Z"
+    },
+    "status": "pending_payment",
+    "paymentStatus": "unpaid",
+    "totalAmount": 2710,
+    "nights": 5,
+    "stripeSessionId": "cs_test_4_000004",
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-03-26T08:44:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-13T08:37:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000205"
+    },
+    "user": {
+      "$oid": "000000000000000000000013"
+    },
+    "room": {
+      "$oid": "000000000000000000000109"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-03-05T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-03-09T12:00:00.000Z"
+    },
+    "status": "pending_payment",
+    "paymentStatus": "unpaid",
+    "totalAmount": 1548,
+    "nights": 4,
+    "stripeSessionId": "cs_test_5_000005",
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-03-10T09:14:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-12T09:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000206"
+    },
+    "user": {
+      "$oid": "000000000000000000000016"
+    },
+    "room": {
+      "$oid": "000000000000000000000110"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-02-03T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-02-05T12:00:00.000Z"
+    },
+    "status": "checked-in",
+    "paymentStatus": "paid",
+    "totalAmount": 950,
+    "nights": 2,
+    "stripeSessionId": null,
+    "paymentIntentId": "pi_test_6_000006",
+    "createdAt": {
+      "$date": "2025-04-27T16:41:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-09T13:53:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000207"
+    },
+    "user": {
+      "$oid": "000000000000000000000018"
+    },
+    "room": {
+      "$oid": "000000000000000000000114"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-01-21T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-01-25T12:00:00.000Z"
+    },
+    "status": "checked-in",
+    "paymentStatus": "paid",
+    "totalAmount": 760,
+    "nights": 4,
+    "stripeSessionId": null,
+    "paymentIntentId": "pi_test_7_000007",
+    "createdAt": {
+      "$date": "2025-04-28T08:04:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-08T09:57:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000208"
+    },
+    "user": {
+      "$oid": "000000000000000000000007"
+    },
+    "room": {
+      "$oid": "000000000000000000000102"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-01-20T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-01-24T12:00:00.000Z"
+    },
+    "status": "checked-out",
+    "paymentStatus": "paid",
+    "totalAmount": 724,
+    "nights": 4,
+    "stripeSessionId": null,
+    "paymentIntentId": "pi_test_8_000008",
+    "createdAt": {
+      "$date": "2025-05-13T10:40:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-01-26T12:12:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000209"
+    },
+    "user": {
+      "$oid": "000000000000000000000001"
+    },
+    "room": {
+      "$oid": "000000000000000000000108"
+    },
+    "maxOccupancy": 2,
+    "checkIn": {
+      "$date": "2027-01-28T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-01-31T12:00:00.000Z"
+    },
+    "status": "checked-out",
+    "paymentStatus": "unpaid",
+    "totalAmount": 1494,
+    "nights": 3,
+    "stripeSessionId": null,
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-06-19T18:26:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-26T13:17:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000210"
+    },
+    "user": {
+      "$oid": "000000000000000000000002"
+    },
+    "room": {
+      "$oid": "000000000000000000000102"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-02-08T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-02-13T12:00:00.000Z"
+    },
+    "status": "cancelled",
+    "paymentStatus": "refunded",
+    "totalAmount": 905,
+    "nights": 5,
+    "stripeSessionId": null,
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-04-21T14:03:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-19T11:17:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000211"
+    },
+    "user": {
+      "$oid": "000000000000000000000006"
+    },
+    "room": {
+      "$oid": "000000000000000000000110"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-02-27T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-03-01T12:00:00.000Z"
+    },
+    "status": "cancelled",
+    "paymentStatus": "refunded",
+    "totalAmount": 950,
+    "nights": 2,
+    "stripeSessionId": null,
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-03-27T12:09:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-26T11:10:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000212"
+    },
+    "user": {
+      "$oid": "000000000000000000000022"
+    },
+    "room": {
+      "$oid": "000000000000000000000103"
+    },
+    "maxOccupancy": 2,
+    "checkIn": {
+      "$date": "2027-02-12T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-02-16T12:00:00.000Z"
+    },
+    "status": "expired",
+    "paymentStatus": "unpaid",
+    "totalAmount": 1284,
+    "nights": 4,
+    "stripeSessionId": null,
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-01-15T15:44:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-14T16:46:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000213"
+    },
+    "user": {
+      "$oid": "000000000000000000000002"
+    },
+    "room": {
+      "$oid": "000000000000000000000105"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-01-19T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-01-24T12:00:00.000Z"
+    },
+    "status": "expired",
+    "paymentStatus": "unpaid",
+    "totalAmount": 860,
+    "nights": 5,
+    "stripeSessionId": null,
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-06-09T13:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-15T18:06:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000214"
+    },
+    "user": {
+      "$oid": "000000000000000000000012"
+    },
+    "room": {
+      "$oid": "000000000000000000000105"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-02-21T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-02-25T12:00:00.000Z"
+    },
+    "status": "failed",
+    "paymentStatus": "unpaid",
+    "totalAmount": 688,
+    "nights": 4,
+    "stripeSessionId": null,
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-05-25T13:09:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-06T09:59:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000215"
+    },
+    "user": {
+      "$oid": "000000000000000000000012"
+    },
+    "room": {
+      "$oid": "000000000000000000000108"
+    },
+    "maxOccupancy": 3,
+    "checkIn": {
+      "$date": "2027-03-14T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-03-15T12:00:00.000Z"
+    },
+    "status": "failed",
+    "paymentStatus": "unpaid",
+    "totalAmount": 498,
+    "nights": 1,
+    "stripeSessionId": null,
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-01-08T17:39:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-28T13:29:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000216"
+    },
+    "user": {
+      "$oid": "000000000000000000000009"
+    },
+    "room": {
+      "$oid": "000000000000000000000123"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-01-29T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-01-30T12:00:00.000Z"
+    },
+    "status": "pending_payment",
+    "paymentStatus": "unpaid",
+    "totalAmount": 383,
+    "nights": 1,
+    "stripeSessionId": "cs_test_16_000016",
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-01-18T14:22:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-10T11:11:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000217"
+    },
+    "user": {
+      "$oid": "000000000000000000000018"
+    },
+    "room": {
+      "$oid": "000000000000000000000117"
+    },
+    "maxOccupancy": 4,
+    "checkIn": {
+      "$date": "2027-03-13T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-03-17T12:00:00.000Z"
+    },
+    "status": "booked",
+    "paymentStatus": "paid",
+    "totalAmount": 1520,
+    "nights": 4,
+    "stripeSessionId": "cs_test_17_000017",
+    "paymentIntentId": "pi_test_17_000017",
+    "createdAt": {
+      "$date": "2025-02-09T18:10:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-03T18:16:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000218"
+    },
+    "user": {
+      "$oid": "000000000000000000000010"
+    },
+    "room": {
+      "$oid": "000000000000000000000105"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-02-18T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-02-19T12:00:00.000Z"
+    },
+    "status": "checked-in",
+    "paymentStatus": "paid",
+    "totalAmount": 172,
+    "nights": 1,
+    "stripeSessionId": null,
+    "paymentIntentId": "pi_test_18_000018",
+    "createdAt": {
+      "$date": "2025-01-13T16:04:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-05-23T12:31:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000219"
+    },
+    "user": {
+      "$oid": "000000000000000000000025"
+    },
+    "room": {
+      "$oid": "000000000000000000000108"
+    },
+    "maxOccupancy": 2,
+    "checkIn": {
+      "$date": "2027-02-02T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-02-04T12:00:00.000Z"
+    },
+    "status": "checked-in",
+    "paymentStatus": "paid",
+    "totalAmount": 996,
+    "nights": 2,
+    "stripeSessionId": null,
+    "paymentIntentId": "pi_test_19_000019",
+    "createdAt": {
+      "$date": "2025-04-01T10:12:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-19T11:35:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000220"
+    },
+    "user": {
+      "$oid": "000000000000000000000019"
+    },
+    "room": {
+      "$oid": "000000000000000000000122"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-01-20T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-01-22T12:00:00.000Z"
+    },
+    "status": "pending_payment",
+    "paymentStatus": "unpaid",
+    "totalAmount": 366,
+    "nights": 2,
+    "stripeSessionId": "cs_test_20_000020",
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-03-14T14:45:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-20T11:29:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000221"
+    },
+    "user": {
+      "$oid": "000000000000000000000014"
+    },
+    "room": {
+      "$oid": "000000000000000000000121"
+    },
+    "maxOccupancy": 2,
+    "checkIn": {
+      "$date": "2027-03-10T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-03-12T12:00:00.000Z"
+    },
+    "status": "expired",
+    "paymentStatus": "unpaid",
+    "totalAmount": 894,
+    "nights": 2,
+    "stripeSessionId": null,
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-03-04T11:22:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-01-04T15:01:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000222"
+    },
+    "user": {
+      "$oid": "000000000000000000000009"
+    },
+    "room": {
+      "$oid": "000000000000000000000108"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-02-23T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-02-24T12:00:00.000Z"
+    },
+    "status": "pending_payment",
+    "paymentStatus": "unpaid",
+    "totalAmount": 498,
+    "nights": 1,
+    "stripeSessionId": "cs_test_22_000022",
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-06-14T15:28:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-04T17:24:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000223"
+    },
+    "user": {
+      "$oid": "000000000000000000000003"
+    },
+    "room": {
+      "$oid": "000000000000000000000125"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-03-01T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-03-04T12:00:00.000Z"
+    },
+    "status": "checked-out",
+    "paymentStatus": "unpaid",
+    "totalAmount": 678,
+    "nights": 3,
+    "stripeSessionId": null,
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-01-11T17:45:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-19T09:22:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000224"
+    },
+    "user": {
+      "$oid": "000000000000000000000003"
+    },
+    "room": {
+      "$oid": "000000000000000000000109"
+    },
+    "maxOccupancy": 2,
+    "checkIn": {
+      "$date": "2027-02-19T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-02-20T12:00:00.000Z"
+    },
+    "status": "failed",
+    "paymentStatus": "unpaid",
+    "totalAmount": 387,
+    "nights": 1,
+    "stripeSessionId": null,
+    "paymentIntentId": null,
+    "createdAt": {
+      "$date": "2025-04-21T17:53:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-17T09:31:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000225"
+    },
+    "user": {
+      "$oid": "000000000000000000000006"
+    },
+    "room": {
+      "$oid": "000000000000000000000108"
+    },
+    "maxOccupancy": 1,
+    "checkIn": {
+      "$date": "2027-02-27T12:00:00.000Z"
+    },
+    "checkOut": {
+      "$date": "2027-03-04T12:00:00.000Z"
+    },
+    "status": "booked",
+    "paymentStatus": "paid",
+    "totalAmount": 2490,
+    "nights": 5,
+    "stripeSessionId": "cs_test_25_000025",
+    "paymentIntentId": "pi_test_25_000025",
+    "createdAt": {
+      "$date": "2025-02-27T17:25:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-27T14:15:00.000Z"
+    }
+  }
+]

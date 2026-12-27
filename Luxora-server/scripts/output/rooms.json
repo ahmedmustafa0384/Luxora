@@ -1,0 +1,583 @@
+[
+  {
+    "_id": {
+      "$oid": "000000000000000000000101"
+    },
+    "roomNumber": "642",
+    "price": 333,
+    "amenities": [
+      "tv",
+      "wifi"
+    ],
+    "roomType": "deluxe",
+    "maxOccupancy": 2,
+    "status": "booked",
+    "rating": 3.6,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-03-06T09:10:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-20T18:44:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000102"
+    },
+    "roomNumber": "662",
+    "price": 181,
+    "amenities": [
+      "airConditioning",
+      "tv",
+      "breakfast"
+    ],
+    "roomType": "single",
+    "maxOccupancy": 1,
+    "status": "maintenance",
+    "rating": 4.4,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-05-01T11:03:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-05-20T14:50:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000103"
+    },
+    "roomNumber": "730",
+    "price": 321,
+    "amenities": [
+      "breakfast",
+      "airConditioning",
+      "wifi",
+      "minibar"
+    ],
+    "roomType": "deluxe",
+    "maxOccupancy": 2,
+    "status": "available",
+    "rating": 3.3,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-06-09T09:48:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-16T11:20:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000104"
+    },
+    "roomNumber": "357",
+    "price": 522,
+    "amenities": [
+      "balcony",
+      "tv",
+      "wifi",
+      "airConditioning"
+    ],
+    "roomType": "suite",
+    "maxOccupancy": 4,
+    "status": "available",
+    "rating": 4.9,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-04-04T15:07:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-01-23T17:40:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000105"
+    },
+    "roomNumber": "807",
+    "price": 172,
+    "amenities": [
+      "balcony",
+      "wifi",
+      "breakfast"
+    ],
+    "roomType": "single",
+    "maxOccupancy": 1,
+    "status": "booked",
+    "rating": 4.4,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-01-06T13:28:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-07T16:18:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000106"
+    },
+    "roomNumber": "163",
+    "price": 253,
+    "amenities": [
+      "minibar",
+      "tv",
+      "breakfast",
+      "wifi"
+    ],
+    "roomType": "deluxe",
+    "maxOccupancy": 2,
+    "status": "booked",
+    "rating": 3.2,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-01-03T15:10:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-13T09:35:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000107"
+    },
+    "roomNumber": "611",
+    "price": 393,
+    "amenities": [
+      "tv",
+      "breakfast",
+      "airConditioning"
+    ],
+    "roomType": "suite",
+    "maxOccupancy": 4,
+    "status": "booked",
+    "rating": 4.9,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-05-26T12:28:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-05T09:18:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000108"
+    },
+    "roomNumber": "453",
+    "price": 498,
+    "amenities": [
+      "breakfast",
+      "tv",
+      "minibar"
+    ],
+    "roomType": "suite",
+    "maxOccupancy": 4,
+    "status": "maintenance",
+    "rating": 5,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-02-01T18:04:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-02T08:13:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000109"
+    },
+    "roomNumber": "194",
+    "price": 387,
+    "amenities": [
+      "minibar",
+      "tv",
+      "breakfast",
+      "airConditioning"
+    ],
+    "roomType": "suite",
+    "maxOccupancy": 4,
+    "status": "maintenance",
+    "rating": 3.8,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-06-12T08:36:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-15T15:30:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000110"
+    },
+    "roomNumber": "875",
+    "price": 475,
+    "amenities": [
+      "breakfast",
+      "tv",
+      "balcony",
+      "airConditioning"
+    ],
+    "roomType": "suite",
+    "maxOccupancy": 4,
+    "status": "booked",
+    "rating": 3.5,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-01-28T13:05:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-01-09T11:07:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000111"
+    },
+    "roomNumber": "963",
+    "price": 275,
+    "amenities": [
+      "minibar",
+      "breakfast",
+      "airConditioning",
+      "tv"
+    ],
+    "roomType": "double",
+    "maxOccupancy": 2,
+    "status": "available",
+    "rating": 4.1,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-03-14T10:45:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-15T10:10:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000112"
+    },
+    "roomNumber": "746",
+    "price": 542,
+    "amenities": [
+      "wifi",
+      "airConditioning"
+    ],
+    "roomType": "suite",
+    "maxOccupancy": 4,
+    "status": "maintenance",
+    "rating": 5,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-06-25T08:46:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-10T11:11:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000113"
+    },
+    "roomNumber": "179",
+    "price": 186,
+    "amenities": [
+      "wifi",
+      "tv",
+      "airConditioning"
+    ],
+    "roomType": "single",
+    "maxOccupancy": 1,
+    "status": "maintenance",
+    "rating": 4.7,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-03-05T09:02:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-01-28T09:37:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000114"
+    },
+    "roomNumber": "338",
+    "price": 190,
+    "amenities": [
+      "breakfast",
+      "wifi",
+      "minibar"
+    ],
+    "roomType": "single",
+    "maxOccupancy": 1,
+    "status": "available",
+    "rating": 4.7,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-05-25T10:45:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-10T09:23:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000115"
+    },
+    "roomNumber": "598",
+    "price": 477,
+    "amenities": [
+      "balcony",
+      "minibar",
+      "wifi",
+      "breakfast"
+    ],
+    "roomType": "suite",
+    "maxOccupancy": 4,
+    "status": "available",
+    "rating": 4,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-02-14T08:39:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-01-04T10:51:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000116"
+    },
+    "roomNumber": "656",
+    "price": 127,
+    "amenities": [
+      "tv",
+      "wifi",
+      "balcony",
+      "minibar"
+    ],
+    "roomType": "single",
+    "maxOccupancy": 1,
+    "status": "available",
+    "rating": 3.8,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-06-27T16:35:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-13T10:36:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000117"
+    },
+    "roomNumber": "713",
+    "price": 380,
+    "amenities": [
+      "wifi",
+      "airConditioning"
+    ],
+    "roomType": "suite",
+    "maxOccupancy": 4,
+    "status": "available",
+    "rating": 4.5,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-03-10T16:15:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-13T14:32:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000118"
+    },
+    "roomNumber": "521",
+    "price": 204,
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "minibar",
+      "balcony"
+    ],
+    "roomType": "double",
+    "maxOccupancy": 2,
+    "status": "available",
+    "rating": 3.2,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-02-03T11:14:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-06-07T14:35:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000119"
+    },
+    "roomNumber": "374",
+    "price": 355,
+    "amenities": [
+      "balcony",
+      "breakfast"
+    ],
+    "roomType": "deluxe",
+    "maxOccupancy": 2,
+    "status": "maintenance",
+    "rating": 3.7,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-05-01T09:02:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-16T08:12:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000120"
+    },
+    "roomNumber": "314",
+    "price": 124,
+    "amenities": [
+      "airConditioning",
+      "tv",
+      "breakfast"
+    ],
+    "roomType": "single",
+    "maxOccupancy": 1,
+    "status": "maintenance",
+    "rating": 3.9,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-04-25T11:29:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-04-15T16:18:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000121"
+    },
+    "roomNumber": "425",
+    "price": 447,
+    "amenities": [
+      "wifi",
+      "breakfast",
+      "tv",
+      "minibar"
+    ],
+    "roomType": "suite",
+    "maxOccupancy": 4,
+    "status": "maintenance",
+    "rating": 3.1,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-06-01T13:36:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-01-14T18:46:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000122"
+    },
+    "roomNumber": "884",
+    "price": 183,
+    "amenities": [
+      "airConditioning",
+      "minibar",
+      "balcony"
+    ],
+    "roomType": "double",
+    "maxOccupancy": 2,
+    "status": "available",
+    "rating": 4.3,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-01-10T16:57:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-02-15T11:56:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000123"
+    },
+    "roomNumber": "176",
+    "price": 383,
+    "amenities": [
+      "airConditioning",
+      "wifi",
+      "balcony",
+      "minibar"
+    ],
+    "roomType": "deluxe",
+    "maxOccupancy": 2,
+    "status": "maintenance",
+    "rating": 4.1,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-02-22T11:20:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-01-26T11:59:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000124"
+    },
+    "roomNumber": "682",
+    "price": 376,
+    "amenities": [
+      "balcony",
+      "minibar",
+      "breakfast"
+    ],
+    "roomType": "suite",
+    "maxOccupancy": 4,
+    "status": "available",
+    "rating": 3.3,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-01-05T08:17:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-03-05T12:28:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000125"
+    },
+    "roomNumber": "660",
+    "price": 226,
+    "amenities": [
+      "balcony",
+      "breakfast"
+    ],
+    "roomType": "double",
+    "maxOccupancy": 2,
+    "status": "maintenance",
+    "rating": 4.7,
+    "reviews": [],
+    "createdAt": {
+      "$date": "2025-05-13T17:57:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2025-05-15T11:23:00.000Z"
+    }
+  }
+]
