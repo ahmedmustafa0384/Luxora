@@ -9,7 +9,7 @@ const app = express();
 dotenv.config();
 
 // Validate required environment variables on startup
-const requiredEnv = ["MONGO_URI", "JWT_SECRET"];
+const requiredEnv = ["MONGODB_URI", "JWT_SECRET"];
 const missing = requiredEnv.filter((k) => !process.env[k]);
 if (missing.length > 0) {
     console.error(`❌ Missing required environment variables: ${missing.join(", ")}`);
