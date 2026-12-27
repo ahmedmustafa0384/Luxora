@@ -537,6 +537,66 @@ const handleStripeSession = async (req, res) => {
         }
 };
 
+const AuditLog = require("../models/auditLog");
+
+const recordPayment = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { action, reason, idempotencyKey } = req.body;
+    if (!["pay", "refund"].includes(action)) {
+      return res.status(400).json({ message: "action must be 'pay' or 'refund'" });
+    }
+    if (!reason || !reason.trim()) {
+      return res.status(400).json({ message: "reason is required" });
+    }
+    if (!idempotencyKey) {
+      return res.status(400).json({ message: "idempotencyKey is required" });
+    }
+    // idempotency check
+    const existing = await AuditLog.findOne({ idempotencyKey });
+    if (existing) {
+      return res.status(200).json({ message: "Already processed", audit: existing });
+    }
+    const booking = await require("../models/booking").findById(id);
+    if (!booking) return res.status(404).json({ message: "Booking not found" });
+
+    const fromStatus = booking.paymentStatus;
+    let toStatus = fromStatus;
+    if (action === "pay") {
+      if (booking.paymentStatus === "paid") {
+        return res.status(409).json({ message: "Already paid" });
+      }
+      toStatus = "paid";
+      booking.paymentStatus = "paid";
+      if (booking.status === "pending_payment") booking.status = "booked";
+    } else {
+      if (booking.paymentStatus !== "paid") {
+        return res.status(409).json({ message: "Cannot refund unpaid booking" });
+      }
+      toStatus = "refunded";
+      booking.paymentStatus = "refunded";
+      booking.status = "cancelled";
+    }
+    await booking.save();
+
+    const audit = await AuditLog.create({
+      entity: "booking",
+      entityId: booking._id,
+      action: action === "pay" ? "manual_payment" : "refund",
+      fromStatus,
+      toStatus,
+      reason,
+      performedBy: req.user._id,
+      idempotencyKey,
+    });
+
+    res.status(200).json({ message: "Payment recorded", booking, audit });
+  } catch (error) {
+    console.error("recordPayment error", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 module.exports = {
     createBooking,
     getBookings,
@@ -550,4 +610,5 @@ module.exports = {
     getRoomAvailability,
     handleStripeWebhook,
     handleStripeSession,
+    recordPayment,
 };

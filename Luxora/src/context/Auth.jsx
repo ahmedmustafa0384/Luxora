@@ -40,11 +40,12 @@ export function AuthProvider({ children }) {
     setToken(t || null);
     setIsLogin(Boolean(t));
     if (t) {
+      if (res?.user) setUser(res.user);
       try {
         const meRes = await authApi.get("/user/me");
-        setUser(meRes?.data?.data || null);
+        setUser(meRes?.data?.data || res?.user || null);
       } catch (err) {
-        setUser(null);
+        if (res?.user) setUser(res.user);
       }
     }
     return res;

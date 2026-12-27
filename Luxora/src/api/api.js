@@ -72,6 +72,7 @@ const authApi = {
 const roomsApi = {
   getRooms(params = {}) { return api.get("/room", { params }); },
   getRoom(roomNumber) { return api.get(`/room/${roomNumber}`); },
+  getRoomAvailability(roomId) { return api.get(`/booking/availability/${roomId}`); },
   createRoom(payload) { return api.post("/room/create", payload); },
   updateRoom(id, payload) { return api.put(`/room/${id}`, payload); },
   deleteRoom(id) { return api.put(`/room/${id}`, { status: "deleted" }); },

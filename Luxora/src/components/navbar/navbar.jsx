@@ -1,5 +1,5 @@
 import { useTheme } from "../../context/ThemeContext";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Logo from "./assets/logo-2.png";
 import { FaUser, FaTachometerAlt } from "react-icons/fa";
@@ -10,14 +10,22 @@ export default function Navbar() {
   const navigate = useNavigate();
   const { isLogin, user } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const [isVisible, setIsVisible] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll);
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const isAdmin = user?.role === "admin";
   const navlist = [
     { name: "Home", href: "/" },
-    { name: "About", href: "about" },
-    { name: "Contact", href: "contact" },
-    { name: "Services", href: "services" },
+    { name: "About", href: "/about" },
+    { name: "Contact", href: "/contact" },
+    { name: "Services", href: "/Services" },
+    { name: "Rooms", href: "/rooms" },
     isAdmin && { name: "Dashboard", href: "/dashboard" },
   ].filter(Boolean);
 
@@ -27,8 +35,10 @@ export default function Navbar() {
 
   return (
     <header
-      className={`z-50 sticky top-0 left-0 w-full shadow-md transition-all duration-300 bg-white dark:bg-gray-800 ${
-        isVisible ? "bg-white dark:bg-gray-800" : " bg-transparent"
+      className={`z-50 sticky top-0 left-0 w-full transition-all duration-300 print:hidden ${
+        scrolled
+          ? "bg-white/70 dark:bg-chocolate/70 backdrop-blur-md shadow-md"
+          : "bg-transparent"
       }`}
     >
       <div className="z-50 flex items-center justify-between px-4 py-3 sm:px-6 lg:px-8 relative">
@@ -87,14 +97,14 @@ export default function Navbar() {
           </button>
         </div>
         <div
-          className={`h-screen fixed w-full`}
+          className={`h-screen fixed w-full ${isMobileMenuOpen ? "" : "pointer-events-none"}`}
           style={{
             top: isMobileMenuOpen ? "0" : "-100%",
             transition: "top 0.3s ease-in-out",
-            zIndex: isMobileMenuOpen ? 50 : 6,
+            zIndex: isMobileMenuOpen ? 50 : -1,
           }}
           onClick={(e) => {
-            toggleMobileMenu(); // Prevent click from closing the menu
+            if (isMobileMenuOpen) toggleMobileMenu();
           }}
         >
           <ul

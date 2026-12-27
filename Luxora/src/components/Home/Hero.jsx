@@ -81,7 +81,7 @@ export default function Hero() {
         direction="up"
         duration={700}
         delay={300}
-        className="w-[90%] md:w-4/5 mx-auto h-auto md:h-28 bg-white dark:bg-chocolate -mt-16 shadow-md flex flex-col md:flex-row justify-center items-stretch gap-4 md:gap-0 p-4 md:p-0 z-40 relative"
+        className="w-[90%] md:w-4/5 mx-auto h-auto md:h-28 bg-white dark:bg-chocolate -mt-16 shadow-xl rounded-lg flex flex-col md:flex-row justify-center items-stretch gap-4 md:gap-0 p-4 md:p-0 z-40 relative border border-coffee/30"
       >
         {/* Check In */}
         <div className="flex-1 text-center flex flex-col justify-center items-center gap-2">
@@ -91,7 +91,7 @@ export default function Hero() {
           <input
             id="hero-checkIn"
             type="date"
-            className="dark:bg-coffee text-fff  px-2 py-1 rounded"
+            className="bg-offWhite dark:bg-darkChocolate text-chocolate dark:text-offWhite px-2 py-1 rounded border border-coffee/40"
             value={checkIn}
             onChange={(e) => setCheckIn(e.target.value)}
           />
@@ -111,7 +111,7 @@ export default function Hero() {
           <input
             id="hero-checkOut"
             type="date"
-            className="dark:bg-coffee text-fff px-2 py-1 rounded"
+            className="bg-offWhite dark:bg-darkChocolate text-chocolate dark:text-offWhite px-2 py-1 rounded border border-coffee/40"
             value={checkOut}
             onChange={(e) => setCheckOut(e.target.value)}
           />
@@ -129,7 +129,7 @@ export default function Hero() {
           </label>
           <select
             id="hero-guests"
-            className="text-coffee px-2 py-1 rounded"
+            className="bg-offWhite dark:bg-darkChocolate text-chocolate dark:text-offWhite px-2 py-1 rounded border border-coffee/40"
             value={guests}
             onChange={(e) => setGuests(e.target.value)}
           >

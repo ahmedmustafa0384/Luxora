@@ -6,9 +6,10 @@ import {
 } from "react-icons/fa";
 import Visible from "../Visible/Visible";
 import logo from "./assets/logo.png";
+import { Link } from "react-router-dom";
 export default function Footer() {
   return (
-    <Visible direction="up" duration={700} delay={1} className="bg-black">
+    <Visible direction="up" duration={700} delay={1} className="bg-black print:hidden">
       <footer className=" text-gray-300 px-6 md:px-16 py-12">
         <div className="grid md:grid-cols-4 gap-12">
           {/* Logo + Text */}
@@ -45,24 +46,11 @@ export default function Footer() {
           <div>
             <h3 className="text-white text-lg font-semibold mb-4">Services</h3>
             <ul className="space-y-2 text-sm">
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                Store Directory
-              </li>
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                Top Hotels
-              </li>
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                Quick Links
-              </li>
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                Important Links
-              </li>
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                Insights
-              </li>
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                Knowledge Center
-              </li>
+              <li><Link to="/rooms" className="hover:text-coffee transition">Rooms & Suites</Link></li>
+              <li><Link to="/Services" className="hover:text-coffee transition">Services</Link></li>
+              <li><Link to="/book" className="hover:text-coffee transition">Book Now</Link></li>
+              <li><Link to="/about" className="hover:text-coffee transition">About Us</Link></li>
+              <li><Link to="/contact" className="hover:text-coffee transition">Contact</Link></li>
             </ul>
           </div>
 
@@ -70,21 +58,11 @@ export default function Footer() {
           <div>
             <h3 className="text-white text-lg font-semibold mb-4">Company</h3>
             <ul className="space-y-2 text-sm">
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                Home
-              </li>
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                About Us
-              </li>
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                Services
-              </li>
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                Career
-              </li>
-              <li className=" relative hover:text-coffee dark:hover:text-coffee transition after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:w-0 hover:after:w-full after:bg-coffee after:transition-all after:duration-300">
-                Contact
-              </li>
+              <li><Link to="/" className="hover:text-coffee transition">Home</Link></li>
+              <li><Link to="/about" className="hover:text-coffee transition">About Us</Link></li>
+              <li><Link to="/Services" className="hover:text-coffee transition">Services</Link></li>
+              <li><Link to="/rooms" className="hover:text-coffee transition">Rooms</Link></li>
+              <li><Link to="/contact" className="hover:text-coffee transition">Contact</Link></li>
             </ul>
           </div>
 

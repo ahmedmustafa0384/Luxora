@@ -11,6 +11,7 @@ export default function Register() {
     email: "",
     password: "",
     confirmPassword: "",
+    role: "guest",
   });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -32,7 +33,7 @@ export default function Register() {
     }
     setSubmitting(true);
     try {
-      const res = await register({ name, email, password });
+      const res = await register({ name, email, password, role: form.role });
       if (res?.error) {
         setError(res?.message || "Registration failed");
         setSubmitting(false);
@@ -128,6 +129,26 @@ export default function Register() {
                     placeholder="Confirm your password"
                     onChange={handleChange}
                   />
+                </div>
+                <div>
+                  <label
+                    htmlFor="role"
+                    className="block text-sm font-medium text-chocolate dark:text-coffee"
+                  >
+                    Role
+                  </label>
+                  <select
+                    id="role"
+                    name="role"
+                    value={form.role}
+                    onChange={handleChange}
+                    className="mt-1 w-full px-4 py-3 rounded-lg bg-lightGray dark:bg-chocolate border border-coffee/30 text-chocolate dark:text-offWhite focus:outline-none focus:ring-2 focus:ring-coffee"
+                  >
+                    <option value="guest">Guest</option>
+                    <option value="receptionist">Receptionist</option>
+                    <option value="manager">Manager</option>
+                    <option value="admin">Admin</option>
+                  </select>
                 </div>
                 {error && <p className="text-sm text-red-500">{error}</p>}
                 <button

@@ -133,6 +133,23 @@ export default function UsersAdminPage() {
                       <td className="p-2 text-right">
                         <div className="inline-flex gap-2">
                           <button title="View profile" onClick={() => navigate(`/dashboard/users/${u._id}`)} className="px-2 py-1 border rounded text-sm"><FaUserAlt /></button>
+                          <select
+                            value={u.role || "user"}
+                            onChange={async (e) => {
+                              try {
+                                await api.put(`/user/${u._id}/role`, { role: e.target.value });
+                                await load();
+                              } catch (err) {
+                                console.error(err);
+                                alert("Failed to update role.");
+                              }
+                            }}
+                            className="px-2 py-1 border rounded text-sm"
+                          >
+                            <option value="user">user</option>
+                            <option value="receptionist">receptionist</option>
+                            <option value="admin">admin</option>
+                          </select>
                           <button title="Delete" onClick={() => removeUser(u)} className="px-2 py-1 bg-red-600 text-white rounded text-sm"><FaTrash /></button>
                         </div>
                       </td>

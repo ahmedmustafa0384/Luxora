@@ -42,11 +42,11 @@ const authLimiter = process.env.NODE_ENV === 'test'
     });
 
 // Middleware
-const CLIENT_URL = (process.env.CLIENT_URL || "http://localhost:5173").trim().replace(/\/$/, "");
+const CLIENT_URL = (process.env.CLIENT_URL || "http://localhost:5173/").trim().replace(/\/$/, "");
 const ALLOWED_ORIGINS = [
     CLIENT_URL,
-    (process.env.CLIENT_URL_PROD || "https://luxora-hotal.vercel.app").trim().replace(/\/$/, ""),
-    (process.env.CLIENT_URL_VERCEL || "https://luxora-server.vercel.app").trim().replace(/\/$/, "")
+    (process.env.CLIENT_URL_PROD || "http://localhost:5173/").trim().replace(/\/$/, ""),
+    (process.env.CLIENT_URL_VERCEL || "http://localhost:5173/").trim().replace(/\/$/, "")
 ].filter(Boolean);
 
 app.use(cors({

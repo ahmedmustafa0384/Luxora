@@ -15,6 +15,10 @@ export default {
         DarkCoffee: "#26221d",
         lightGray: "#f2f3f5"
       },
+      fontFamily: {
+        serif: ['"Cormorant Garamond"', '"Playfair Display"', 'serif'],
+        sans: ['"Plus Jakarta Sans"', '"Lato"', 'sans-serif'],
+      },
     },
   },
   plugins: [],

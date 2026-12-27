@@ -6,11 +6,13 @@ const jwt = require("jsonwebtoken");
 // Register a new user
 const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
     // Validate input
     if (!name || !email || !password) {
       return res.status(400).json({ message: "All fields are required" });
     }
+    const allowedRoles = ["guest", "receptionist", "manager", "admin"];
+    const userRole = allowedRoles.includes(role) ? role : "guest";
     // validate email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
@@ -28,6 +30,7 @@ const register = async (req, res) => {
       name,
       email,
       password: hashedPassword,
+      role: userRole,
     });
     await newUser.save();
     // Generate token consistent with login response shape
@@ -76,7 +79,7 @@ const login = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || "10d" }
     );
-    res.status(200).json({ token });
+    res.status(200).json({ token, user: { name: user.name, email: user.email, role: user.role } });
   } catch (error) {
     return res.status(500).json({ message: "Server error" });
   }
